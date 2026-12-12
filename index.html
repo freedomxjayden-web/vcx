@@ -1,0 +1,571 @@
+<!doctype html>
+<html lang="zh-Hant-HK" data-type="software" data-motion>
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>理化實驗室｜互動模擬實驗</title>
+<meta name="description" content="改變溶液體積、擺長和入射角，觀察八個物理及化學模擬實驗，記錄和比較數據。">
+<meta name="site-kind" content="software"><meta name="page-type" content="software">
+<meta name="theme-color" content="#07988e">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 40 40'%3E%3Cpath d='M13 4H27M16 4V16L6 33Q6 36 10 36H30Q35 36 34 32L24 16V4' fill='%2315c9b1' stroke='%2316324b' stroke-width='3'/%3E%3C/svg%3E">
+<style>
+*{box-sizing:border-box}
+:root{--ink:#172d43;--text:#354b60;--muted:#64768a;--line:#dee6eb;--teal:#00867d;--btn:#008c83;--pale:#e1f6f2;--paper:white;--ground:#f5f8fb;--field:#f5f8fa;--blue:#3977df;--rail:clamp(228px,18.5vw,276px);--head:74px;--shadow:0 2px 5px #173d5605;--pad:clamp(24px,2.8vw,52px)}
+:root.dark{color-scheme:dark;--ink:#f1f8ff;--text:#d7e3f1;--muted:#a5b7c9;--line:#304356;--teal:#50dfd0;--pale:#164442;--paper:#17293b;--ground:#0d1c2a;--field:#213549;--blue:#80b1ff}
+body,h1,h2,h3,p{margin:0}
+body{background:var(--ground);font:15px/1.55 -apple-system,BlinkMacSystemFont,"PingFang HK","Microsoft JhengHei","Noto Sans CJK TC",Arial,sans-serif;color:var(--ink);-webkit-font-smoothing:antialiased}
+button,input,select{font:inherit;color:inherit;min-width:0}
+button,select{cursor:pointer}
+button{display:inline-flex;justify-content:center;align-items:center;gap:9px;padding:0;background:none;border:0;font-weight:550;line-height:1.4;transition:color .17s,background .17s,box-shadow .17s,transform .17s}
+button:hover{color:var(--teal);background:var(--field)}
+button:active{transform:scale(.97)}
+:focus-visible{outline:3px solid #219de5;outline-offset:2px}
+[hidden]{display:none!important}
+svg{display:block}
+.i{width:20px;height:20px;flex-shrink:0;fill:none;stroke:currentColor;stroke-width:1.85;stroke-linecap:round;stroke-linejoin:round}
+.flex,header,.titlebar,.row,.brand,.tabs,.tools,.category,.controls h2,.info h2,.result,.readout,.legend,.sectionTitle,.search{display:flex;align-items:center}
+.row,.titlebar,.legend,.sectionTitle{justify-content:space-between;gap:10px}
+.skip{position:fixed;top:-80px;left:10px;background:var(--paper);z-index:20;padding:12px;color:var(--teal)}
+.skip:focus{top:10px}
+header{background:var(--paper);height:var(--head);border-bottom:1px solid var(--line);padding:0 clamp(22px,2.4vw,42px) 0 0;position:relative;z-index:2}
+.brand{width:var(--rail);gap:10px;font-weight:800;font-size:23px;letter-spacing:1px;padding-left:clamp(19px,2.1vw,36px);white-space:nowrap}
+.brand svg{width:39px;height:43px}
+.tabs{height:100%;gap:clamp(20px,2.7vw,48px);margin-left:var(--pad)}
+.tabs button{position:relative;height:100%;padding:0 4px;color:var(--muted);font-size:16px;font-weight:600}
+.tabs button:hover,.tabs .active{color:var(--teal);background:none}
+.tabs .active:after{content:"";position:absolute;inset:auto 0 -1px;height:3px;background:var(--btn);border-radius:4px 4px 0 0}
+.tools{margin-left:auto;gap:16px;color:var(--text)}
+.tools:before{content:"";width:1px;height:23px;background:var(--line);order:2}
+#theme{order:3}
+#help{padding:10px 6px;border-radius:9px}
+.square{border-radius:10px;width:42px;height:42px;flex-shrink:0}
+#menu,#closeMenu,.mobile{display:none}
+aside{background:var(--paper);width:var(--rail);min-height:calc(100dvh - var(--head));border-right:1px solid var(--line);padding:27px clamp(15px,1.35vw,25px) 0;display:flex;flex-direction:column;position:relative;isolation:isolate}
+.shell{display:flex;align-items:stretch}
+.sectionTitle{font-size:18px;font-weight:700;margin:0 5px 17px}
+.search{border:1px solid var(--line);background:var(--field);height:42px;gap:9px;padding:0 12px;border-radius:10px;color:var(--muted);margin:0 2px 24px}
+.search:focus-within{border-color:var(--teal)}
+.search input{background:none;border:0;outline:none;width:100%;font-size:14px;color:var(--ink)}
+input::placeholder{color:var(--muted)}
+.search svg{width:18px}
+.category{width:100%;justify-content:flex-start;gap:10px;font-weight:700;padding:6px 9px;color:var(--teal);font-size:16px;margin-bottom:6px;height:36px;border-radius:8px}
+.category .i:first-child{width:22px;height:22px}
+.category.physics{color:var(--blue)}
+.category .i:last-child{margin-left:auto;width:16px;color:var(--muted)}
+.category[aria-expanded=false] .i:last-child{transform:rotate(-90deg)}
+.group+.group{border-top:1px solid var(--line);margin-top:18px;padding-top:18px}
+.item{width:100%;text-align:left;height:44px;justify-content:flex-start;gap:13px;border-radius:10px;padding:0 12px 0 16px;font-weight:500;color:var(--text);margin:2px 0}
+.item .i{width:19px;color:var(--muted)}
+.item.selected{background:var(--pale);font-weight:650;color:var(--teal)}
+.item.selected .i{color:inherit}
+.item.selected:after{content:"";margin-left:auto;width:6px;height:6px;border-radius:100%;background:var(--teal)}
+#art{margin-top:auto;padding:30px 0 24px;align-self:center;width:96%;max-width:230px}
+main{flex:1;min-width:0}
+#desk{margin:auto;max-width:1470px;padding:clamp(28px,3.9vh,48px) var(--pad) 32px;animation:enter .45s ease-out}
+@keyframes enter{from{opacity:0;transform:translateY(6px)}}
+.titlebar{margin-bottom:clamp(22px,3.2vh,36px)}
+h1{font-size:clamp(28px,2.25vw,36px);font-weight:760;line-height:1.3;letter-spacing:.025em}
+.titlebar p{color:var(--muted);margin-top:9px;font-size:15px}
+.titlebar .flex{gap:14px}
+#subject,.tag{background:var(--pale);color:var(--teal);font-size:13px;line-height:1.5;font-weight:650;padding:4px 11px;border-radius:7px;white-space:nowrap}
+#subject.phys{color:var(--blue);background:#4587ff1c}
+#actions{gap:10px;flex-shrink:0}
+.outline,select,.panel,dialog{background:var(--paper);border:1px solid var(--line);box-shadow:var(--shadow)}
+.outline{border-radius:10px;color:var(--text);height:44px}
+.outline:not(.square){padding:0 17px}
+.outline:hover{background:var(--field);border-color:var(--teal);transform:translateY(-1px)}
+#fav[aria-pressed=true] .i{fill:#ffc447;stroke:#db931e}
+.workspace{display:grid;grid-template-columns:minmax(0,1fr) clamp(315px,25vw,398px);gap:22px}
+.panel{border-radius:18px;overflow:hidden}
+.sim{display:flex;flex-direction:column}
+.stage{flex:1;min-height:320px;position:relative;background:#d8eef7;isolation:isolate;overflow:hidden}
+#scene,#scene>svg{width:100%;height:100%;position:absolute;inset:0}
+#scene{background:linear-gradient(#ddf2fa,#f3fbfe 74%,#cce6ef 74%,#eef9fc)}
+.badge,#expand{background:#ffffffdf;border:1px solid #ffffffee;box-shadow:0 2px 6px #1e4b6410;position:absolute;top:18px}
+.badge{left:18px;border-radius:30px;padding:6px 12px;color:#30535d;font-size:13px;font-weight:600;gap:8px}
+.badge:before{content:"";width:8px;height:8px;background:#12b994;border-radius:100%}
+#expand{right:18px;width:36px;height:36px;color:#314e62;border-radius:9px}
+#expand:hover{background:#fff;color:#00776f}
+#expand svg{width:18px}
+#pause{position:absolute;bottom:12px;right:16px;color:#193952;background:#fffe}
+.sim.big{position:fixed;inset:0;z-index:8;border-radius:0;background:var(--paper)}
+.sim.big .meters{width:min(100%,1100px);margin:auto}
+.meters{padding:20px 28px 18px}
+.result{gap:12px;font-weight:650;font-size:16px}
+.readout{gap:10px;font-size:14px;color:var(--muted)}
+#number{font:700 28px/1.2 Arial,sans-serif;letter-spacing:-.6px;font-variant-numeric:tabular-nums;color:var(--teal)}
+.bar{margin:21px 5px 0;border-radius:5px;height:12px;position:relative;background:linear-gradient(90deg,#f04f5c,#ff8b42,#ffd858,#a7d861,#3ac67f,#2ccacb,#438de9,#5d57d8,#9338ad)}
+#pointer{position:absolute;top:-10px;transform:translateX(-50%);border-left:6px solid transparent;border-right:6px solid transparent;border-top:8px solid var(--ink)}
+.legend{margin:7px 0 0;font:13px/1.35 Arial;color:var(--muted);gap:0}
+.legend span{width:1em;text-align:center}
+.controls{display:flex;flex-direction:column;padding:24px clamp(20px,1.85vw,32px) 26px}
+h2{font-size:18px;line-height:1.5;font-weight:700}
+.controls h2,.info h2,dialog h2{gap:10px}
+.controls h2 .i,.info h2 .i{color:var(--teal);width:22px;height:22px}
+.controls h2{border-bottom:1px solid var(--line);padding-bottom:17px}
+#params{display:flex;flex-direction:column;flex:1;justify-content:space-evenly;gap:clamp(18px,2.65vh,33px);margin:clamp(18px,2.6vh,32px) 0 clamp(24px,3.5vh,42px)}
+label{font-weight:600}
+.field label{gap:7px;font-size:15px}
+.field label .i{width:17px;fill:var(--accent);color:var(--accent)}
+.value{padding:4px 9px;background:var(--field);font:600 15px/1.5 Arial,sans-serif;border:1px solid var(--line);border-radius:7px;min-width:74px;text-align:center;white-space:nowrap;display:flex;justify-content:center;align-items:center;gap:5px}
+.value input{font-weight:650;width:3ch;appearance:textfield;border:none;background:none;padding:0;text-align:right;color:var(--ink)}
+.value input::-webkit-inner-spin-button,.value input::-webkit-outer-spin-button{-webkit-appearance:none}
+.value small{font:500 13px Arial;color:var(--muted)}
+input[type=range]{width:100%;margin:10px 0 0;display:block;appearance:none;height:24px;background:transparent;cursor:pointer;--track:linear-gradient(90deg,var(--accent) var(--pct),var(--line) var(--pct))}
+input[type=range]::-webkit-slider-runnable-track{background:var(--track);height:6px;border-radius:5px}
+input[type=range]::-moz-range-track{background:var(--track);height:6px;border-radius:5px}
+input[type=range]::-webkit-slider-thumb{appearance:none;border-radius:100%;width:18px;height:18px;margin-top:-6px;border:3px solid var(--paper);background:var(--accent);box-shadow:0 1px 5px #21334f4a,0 0 0 1px var(--accent)}
+input[type=range]::-moz-range-thumb{border-radius:100%;width:13px;height:13px;border:3px solid var(--paper);background:var(--accent);box-shadow:0 1px 5px #21334f4a,0 0 0 1px var(--accent)}
+.field .legend{margin:2px 0 0;font-size:13px}
+.selectWrap{position:relative;margin-top:10px}
+.selectWrap svg{position:absolute;right:13px;top:12px;pointer-events:none;color:var(--muted);width:17px}
+select{height:45px;appearance:none;padding:0 34px 0 14px;width:100%;border-radius:9px;font-size:15px}
+.buttons{gap:12px}
+.primary{background:var(--btn);color:white;border-radius:10px;height:46px;flex:1;font-size:16px;padding:0 14px}
+.primary:hover{color:white;background:#00776f;transform:translateY(-1px);box-shadow:0 4px 10px #07857c26}
+#reset{height:46px;font-size:15px;padding:0 13px;gap:6px}
+.info{margin-top:22px;padding:24px 28px;display:grid;grid-template-columns:1.21fr 1fr;gap:32px}
+.info h2{font-size:17px}
+.info article:first-child h2 .i{color:#db9222;fill:#fff0be}
+.info article+article{border-left:1px solid var(--line);padding-left:32px}
+.info p{margin-top:9px;line-height:1.8;color:var(--text)}
+#formula{font:600 clamp(17px,1.45vw,23px)/1.65 Arial,sans-serif;color:var(--ink);word-spacing:4px}
+.red{color:#ea5c67}.blue{color:var(--blue)}
+dialog{border-radius:20px;box-shadow:0 24px 70px #091e3440;width:min(520px,94vw);max-height:86dvh;padding:23px 27px;color:var(--ink)}
+dialog::backdrop,#backdrop{background:#102b455e;backdrop-filter:blur(4px)}
+body:has(dialog[open]),body:has(.big){overflow:hidden}
+dialog h2{font-size:21px}dialog h3{font-size:16px;margin:19px 0 6px;color:var(--teal)}
+dialog p,dialog ol{color:var(--text);line-height:1.85;margin:6px 0 10px}
+dialog ol{padding-left:23px}
+#content{padding-top:10px}
+#content .item{padding:0 9px;height:52px}
+.entry{padding:14px 0;border-top:1px solid var(--line);display:flex;align-items:center;gap:10px}
+.entry div{flex:1}
+.entry small{display:block;color:var(--muted);margin:4px 0}
+.entry p{font-size:14px;margin:2px 0}
+.entry button{color:var(--teal)}
+#toast{position:fixed;bottom:26px;left:50%;transform:translateX(-50%);border-radius:10px;background:#183449;color:#fff;box-shadow:0 5px 20px #18344930;padding:12px 18px;font-weight:550;z-index:12;width:max-content;max-width:94vw}
+.empty{padding:26px 6px;text-align:center;color:var(--muted)}
+#backdrop{display:none}
+@media(min-width:1550px){.stage{min-height:420px}.controls{padding-block:30px}.item{height:50px}}
+@media(max-width:1180px){
+:root{--rail:215px;--pad:22px;--head:68px}
+.workspace{grid-template-columns:minmax(0,1fr) 294px;gap:16px}
+.controls{padding:20px 17px}.controls h2{padding-bottom:12px}
+#params{gap:18px;margin:18px 0 24px}.field label{font-size:14px}
+.meters{padding:18px 20px}.stage{min-height:275px}.info{margin-top:16px;gap:22px;padding:22px}.info article+article{padding-left:22px}
+.titlebar p{font-size:14px}.titlebar .flex{gap:9px}.titlebar{margin-bottom:22px}
+}
+@media(max-width:1080px){
+:root{--rail:244px}
+header{padding-left:18px}.brand{padding-left:10px;width:auto;font-size:21px}.tabs{margin-left:5vw}
+#menu,#closeMenu{display:inline-flex}aside{position:fixed;top:0;bottom:0;left:0;overflow-y:auto;display:none;z-index:10;padding-top:17px}
+body.menu{overflow:hidden}.menu aside{display:flex}.menu #backdrop{display:block;position:fixed;inset:0;z-index:9}
+.sectionTitle{margin-bottom:10px}.tools{gap:10px}
+}
+@media(max-width:880px){
+.tabs{gap:15px;margin-left:3vw}.tabs button{font-size:14px;gap:5px}.brand{font-size:19px;gap:6px}.brand svg{width:34px}
+#help span{display:none}.tools{gap:6px}.tools:before{display:none}
+#guide{font-size:14px;padding:0 10px}.titlebar p{max-width:34em}
+:root{--pad:16px}.workspace{grid-template-columns:minmax(0,1fr) 282px;gap:12px}
+.controls{padding:19px 15px}.meters{padding:16px}.info{grid-template-columns:1fr 1fr}#formula{word-spacing:1px}
+}
+@media(max-width:735px){
+:root{--head:60px}
+header{padding:0 10px}.brand{padding-left:5px}.tabs{margin-left:auto;gap:2px}.tabs span,.tabs .active,.tools:before{display:none}.tabs button,#help{width:40px}.tools{margin:0;gap:0}
+.workspace{display:flex;flex-direction:column;gap:15px}
+#desk{padding-top:22px}.titlebar{position:relative;display:block;margin-bottom:18px}.titlebar p{max-width:none;margin-top:8px}.titlebar h1{font-size:24px}.titlebar .flex{gap:7px}#subject{font-size:12px;padding:3px 7px}
+#actions{position:absolute;right:0;top:-5px;gap:6px}#actions button{width:38px;height:40px;padding:0}#guide span{display:none}
+.panel{border-radius:14px}.stage{flex:auto;aspect-ratio:1.72;min-height:215px}.big .stage{flex:1;aspect-ratio:auto}
+.badge,#expand{top:10px}.badge{left:10px;font-size:11px;padding:4px 9px;gap:5px}#expand{right:10px;width:34px;height:34px}
+.meters{padding:14px 18px}.bar{margin-top:16px;height:9px}#number{font-size:23px}.result{gap:8px;font-size:15px}.tag{font-size:12px;padding:3px 8px}
+.controls{padding:18px 20px 20px}.controls h2{font-size:17px}#params{gap:15px;margin:16px 0 20px}.field label{font-size:15px}input[type=range]{margin-top:6px}
+.info{padding:20px;grid-template-columns:1fr;gap:17px}.info article+article{border-left:0;padding:16px 0 0;border-top:1px solid var(--line)}
+dialog{padding:18px}
+}
+@media(max-width:420px){
+:root{--pad:12px}.brand{font-size:17px;padding:0;gap:4px}.brand svg{width:30px}.tools .square,.tabs button,#help,#menu{width:35px}header{padding:0 6px}.titlebar h1{font-size:21px}
+}
+@media(max-width:365px){#subject{display:none}.brand{font-size:16px}.brand svg{width:26px}.controls{padding:16px}.field label{font-size:14px}.readout{font-size:12px}.titlebar h1{font-size:20px}.meters{padding:14px}.result{gap:6px}}
+@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+
+#main:focus{outline:none}
+#ticks{margin-inline:5px}
+#ticks>*{width:0;display:flex;justify-content:center;white-space:nowrap}
+#ticks div:last-child{justify-content:flex-end}
+#ticks div:first-child{justify-content:flex-start}
+.meters>.row{flex-wrap:wrap;gap:6px}
+#params .legend{font-variant-numeric:tabular-nums}
+#num0,#num1{min-width:3.3ch}
+#scene text{user-select:none}
+:root.dark .red{color:#ff9295}
+:root.dark .badge{background:#f6fcffeb}
+@media(min-width:1081px) and (max-height:850px){#art{max-width:165px;padding:15px 0}.item{height:41px}.group+.group{padding-top:12px;margin-top:12px}aside{padding-top:20px}.search{margin-bottom:16px}.titlebar{margin-bottom:20px}#desk{padding-top:24px}.info{margin-top:17px;padding-block:20px}#params{gap:18px;margin-block:18px 25px}}
+@media(max-width:735px){.titlebar>div:first-child>.flex{padding-right:84px}.titlebar h1{font-size:clamp(19px,5.6vw,24px)}.value input{font-size:16px}#number{font-size:22px}.meters .row{column-gap:10px}.readout{font-size:13px}.field label{gap:4px}#menu,#help,#theme,.tabs button{min-height:44px}.tabs #home{display:none}.stage{min-height:200px}}
+@media(max-width:359px){.brand{letter-spacing:0}.brand svg{width:23px}.titlebar .flex{gap:4px}#actions{gap:4px}.field label{font-size:13px}.row{gap:5px}.buttons{gap:7px}#save{padding:0 8px}.value{padding:4px 5px}}
+</style>
+</head>
+<body>
+<a href="#main" class="skip">跳到實驗工作台</a>
+<header>
+<button id="menu" class="square" aria-label="開啟實驗列表" aria-expanded="false" data-icon="menu"></button>
+<div class="brand"><svg viewBox="0 0 44 46" aria-hidden="true"><path d="M15 6h14M17 7v12L5 37q-2 5 4 5h26q6 0 4-5L27 19V7" fill="#edfffd" stroke="#103651" stroke-width="3.5" stroke-linejoin="round" stroke-linecap="round"/><path d="M15 26q4-3 8 0t7 0l7 11q1 3-2 3H9q-3 0-2-3Z" fill="#0ebaa8"/><circle cx="17" cy="32" r="2.4" fill="white"/><circle cx="26" cy="35" r="1.6" fill="white"/><g fill="#0ebaa8"><circle cx="36" cy="12" r="3.5"/><circle cx="9" cy="19" r="2.6"/><circle cx="34" cy="2.5" r="2"/></g></svg>理化實驗室</div>
+<nav class="tabs" aria-label="主選單">
+<button class="active" id="home" aria-current="page" data-icon="grid"><span>模擬實驗</span></button>
+<button id="records" title="實驗紀錄" aria-label="實驗紀錄" data-icon="notebook"><span>實驗紀錄</span></button>
+<button id="favorites" title="我的收藏" aria-label="我的收藏" data-icon="star"><span>我的收藏</span></button>
+</nav>
+<div class="tools"><button id="help" title="使用說明" aria-label="使用說明" data-icon="help"><span>使用說明</span></button><button id="theme" aria-label="切換深色模式" title="切換深色模式" class="square" data-icon="moon"></button></div>
+</header>
+<div class="shell">
+<div id="backdrop"></div>
+<aside aria-label="實驗列表">
+<div class="sectionTitle">實驗列表<button id="closeMenu" aria-label="關閉實驗列表" class="square" data-icon="x"></button></div>
+<label class="search" data-icon="search"><input type="search" placeholder="搜尋實驗…" aria-label="搜尋實驗" id="search"></label>
+<div id="list"></div>
+<div id="art"></div>
+</aside>
+<main id="main" tabindex="-1">
+<div id="desk" data-enter>
+<div class="titlebar">
+<div><div class="flex"><h1></h1><span id="subject"></span></div><p id="intro"></p></div>
+<div class="flex" id="actions"><button id="guide" title="實驗指南" class="outline" aria-label="實驗指南" data-icon="book"><span>實驗指南</span></button><button id="fav" class="outline square" data-icon="star" aria-label="收藏實驗"></button></div>
+</div>
+<div class="workspace">
+<section class="panel sim" aria-label="實驗模擬">
+<div class="stage">
+<div id="scene" role="img"></div>
+<div class="badge flex">即時模擬</div>
+<button id="expand" class="square" data-icon="expand" aria-label="放大模擬畫面" title="放大模擬畫面"></button>
+<button hidden id="pause" class="square"></button>
+</div>
+<div class="meters">
+<div class="row"><div class="result" aria-live="polite" aria-atomic="true"><span id="metric"></span><strong id="number"></strong><span id="status" class="tag"></span></div><span class="readout" id="extra"></span></div>
+<div class="bar"><div id="pointer"></div></div>
+<div class="legend" id="ticks"></div>
+</div>
+</section>
+<section class="panel controls">
+<h2 data-icon="settings">實驗設定</h2>
+<div id="params"></div>
+<div class="flex buttons"><button class="primary" id="save" data-icon="plusbook">記錄數據</button><button class="outline" id="reset" data-icon="reset">重設</button></div>
+</section>
+</div>
+<section class="panel info">
+<article><h2 data-icon="bulb">實驗觀察</h2><p id="observe"></p></article>
+<article><h2 data-icon="formula" id="formulaTitle">反應方程式</h2><p id="formula"></p></article>
+</section>
+</div>
+</main>
+</div>
+<dialog aria-labelledby="dialogTitle"><div class="row"><h2 id="dialogTitle"></h2><button class="square" id="close" aria-label="關閉" data-icon="x"></button></div><div id="content"></div></dialog>
+<div role="status" id="toast" hidden></div>
+<script>
+
+'use strict'
+const $=s=>document.querySelector(s)
+const paths={
+menu:'M3 5h18M3 12h18M3 19h18',x:'M5 5l14 14M5 19L19 5',
+grid:'M4 3h5q1 0 1 1v5q0 1-1 1H4q-1 0-1-1V4q0-1 1-1Zm11 0h5q1 0 1 1v5q0 1-1 1h-5q-1 0-1-1V4q0-1 1-1ZM4 14h5q1 0 1 1v5q0 1-1 1H4q-1 0-1-1v-5q0-1 1-1Zm11 0h5q1 0 1 1v5q0 1-1 1h-5q-1 0-1-1v-5q0-1 1-1Z',
+notebook:'M7 3h12q2 0 2 2v14q0 2-2 2H7q-2 0-2-2V5q0-2 2-2ZM3 7h4M3 12h4M3 17h4M11 8h6M11 12h4',
+star:'M12 2l3.1 6.35 7 1-5.05 4.94 1.2 7-6.25-3.3-6.25 3.3 1.2-7L1.9 9.35l7-1Z',
+help:'M22 12a10 10 0 1 0-20 0 10 10 0 1 0 20 0M9 9a3 3 0 1 1 4 2.83q-1 .44-1 2M12 17v.2',
+moon:'M21 14A9.5 9.5 0 1 1 10 3a8 8 0 0 0 11 11Z',
+sun:'M17 12a5 5 0 1 1-10 0 5 5 0 1 1 10 0M12 1v2M12 21v2M1 12h2M21 12h2M4 4l1.5 1.5M18.5 18.5L20 20M4 20l1.5-1.5M18.5 5.5L20 4',
+search:'M18 10.5a7.5 7.5 0 1 1-15 0 7.5 7.5 0 1 1 15 0M16 16l5 5',
+book:'M12 6Q7 3 2 5v15q5-2 10 1 5-3 10-1V5q-5-2-10 1v15',
+expand:'M4 10V4h6M14 4h6v6M20 14v6h-6M10 20H4v-6',
+shrink:'M10 4v6H4M20 10h-6V4M14 20v-6h6M4 14h6v6',
+settings:'M3 6h3m5 0h10M3 12h11m5 0h2M3 18h5m5 0h8M11 6a2.5 2.5 0 1 1-5 0 2.5 2.5 0 1 1 5 0M19 12a2.5 2.5 0 1 1-5 0 2.5 2.5 0 1 1 5 0M13 18a2.5 2.5 0 1 1-5 0 2.5 2.5 0 1 1 5 0',
+plusbook:'M15 5h2a2 2 0 0 1 2 2v4M12 21H6a2 2 0 0 1-2-2V7a2 2 0 0 1 2-2h2M8 3h7v4H8ZM8 12h5M8 16h2M18 14v8M14 18h8',
+reset:'M3 4v6h6M3.5 10a9 9 0 1 1 .8 6',
+bulb:'M9 17q0-2-2-3.5a7 7 0 1 1 10 0Q15 15 15 17ZM10 20h4m-3 2h2',
+formula:'M3 17q4 5 6-4l1-6q1-6 6-4M5 10h9m1 5 6 6m0-6-6 6',
+chem:'M8 3h8m-7 0v7L3 20q-.4 1.5 1.5 1.5h15q2 0 1.5-1.5l-6-10V3M7 14q2-2 5 0t5 0',
+atom:'M20 4C25 9 9 25 4 20S15-1 20 4ZM4 4C9-1 25 15 20 20S-1 9 4 4ZM13 12a1 1 0 1 1-2 0 1 1 0 1 1 2 0',
+down:'M6 9l6 6 6-6',drop:'M12 2C10 6 5 11 5 15a7 7 0 0 0 14 0C19 11 14 6 12 2Z',
+beaker:'M4 3h16M6 3v15q0 3 3 3h6q3 0 3-3V3M6 12q3-2 6 0t6 0M14 7h4M15 16h3',
+tube:'M14 3l7 7M15 4 4 15a3.54 3.54 0 1 0 5 5L20 9M9 10l7 3',
+temp:'M9 14V5a3 3 0 0 1 6 0v9a5 5 0 1 1-6 0ZM12 10v8m6-11h3m-3 4h2',
+gas:'M4 4v15q0 2 2 2h12q2 0 2-2V4M4 9h16M9 2h6m-3 0v7M8 14h.1M15 16h.1',
+swing:'M4 3h16m-8 0 5 11m4 3.5a3.5 3.5 0 1 1-7 0 3.5 3.5 0 1 1 7 0M3 14l1 1m2 3 1 .5m3 1h1',
+prism:'M12 4 2 20h20ZM3 10l8 3 10-3m-6 2 6 3',
+bolt:'M14 2 4 14h7l-1 8 10-13h-7Z',
+float:'M6 13V5h12v8M2 15q2-3 5 0t5 0 5 0 5 0M2 20q2-3 5 0t5 0 5 0 5 0',
+trash:'M3 6h18m-12 0V3h6v3M5 6l1 15h12l1-15M10 10v7m4-7v7',
+play:'M6 3v18l15-9Z',pause:'M7 4v16M17 4v16'
+}
+const icon=k=>`<svg viewBox="0 0 24 24" class="i" aria-hidden="true"><path d="${paths[k]}"/></svg>`
+document.querySelectorAll('[data-icon]').forEach(el=>el.insertAdjacentHTML('afterbegin',icon(el.dataset.icon)))
+const repeat=(n,fn)=>Array.from({length:n},(_,i)=>fn(i)).join('')
+const art=`<svg viewBox="0 0 210 115" aria-hidden="true">
+<path fill="#d8efef" opacity=".55" d="M12 101C-8 41 62 65 72 41S148 4 169 38s18 55 28 63Z"/>
+<g stroke="#73c9bf" stroke-width="1.6" fill="none"><path d="M10 101H201M31 69Q12 46 33 34t40 3M154 21h10m-5-5v10M61 23h8m-4-4v8" stroke-dasharray="3 3"/><circle cx="119" cy="17" r="3"/><circle cx="41" cy="49" r="3"/></g>
+<g transform="translate(153 66) rotate(-23)" fill="none" stroke="#8baecf" stroke-width="2"><ellipse rx="36" ry="13"/><ellipse rx="36" ry="13" transform="rotate(60)"/><ellipse rx="36" ry="13" transform="rotate(120)"/><circle r="6" fill="#90c5ed"/></g>
+<path d="M21 88h77v13H21q-9-6 0-13" fill="#78b2dc"/><path d="M25 91h71v7H25q-7-3.5 0-7" fill="white"/><path d="M32 74h59q10 7 0 14H32Z" fill="#56bdba"/><path d="M34 77h56q7 4 0 8H34" fill="#f7ffff"/>
+<path d="M83 30v28L63 92q-4 8 6 8h51q9-1 4-9l-22-33V30Z" fill="#f7ffff" stroke="#69b6c1" stroke-width="2.5"/><rect x="78" y="26" width="29" height="6" rx="3" fill="#8cd8d8"/>
+<path d="M80 71q7-4 14 0t11 0l15 23q2 3-4 3H70q-5 0-2-5Z" fill="#44c5b8"/><g fill="#d7ffff"><circle cx="83" cy="81" r="3.5"/><circle cx="98" cy="90" r="2.5"/></g><circle cx="96" cy="60" r="3" fill="#73d6c9"/></svg>`
+$('#art').innerHTML=art
+const labs=[
+['酸鹼中和反應','beaker','調節鹽酸和氫氧化鈉溶液的體積，觀察 pH 值和顏色的變化。',
+['鹽酸 (HCl)','mL',0,100,1,50],['氫氧化鈉 (NaOH)','mL',0,100,1,50],['指示劑','廣用指示劑','酚酞','甲基橙','不加指示劑'],
+'在 25 °C 下，鹽酸和氫氧化鈉的濃度均為 0.10 mol/L。兩者以 1 比 1 的物質的量反應，剩餘的酸或鹼決定 pH 值。模型假設體積可相加，並忽略指示劑的體積。','固定鹽酸為 50 mL，把氫氧化鈉從 49 mL 增至 51 mL，逐次記錄讀數。','換成酚酞，再比較 pH 7 和 pH 11 時的顏色。試劑瓶的色帶用來區分試劑，兩種原液均無色。'],
+['溶液稀釋','tube','向硫酸銅溶液加水，觀察溶液的濃度和顏色如何改變。',
+['原液體積','mL',10,100,5,50],['加入的水','mL',0,100,5,50],['原液濃度','1.0 mol/L','0.5 mol/L','0.2 mol/L'],
+'只加入水時，溶質的物質的量不變。假設混合後的體積等於原液和水的體積總和。','保持原液體積為 50 mL，依次加入 0、50 和 100 mL 水。','比較三次濃度，找出濃度減半時的總體積。'],
+['溶解度與溫度','temp','改變水溫和加入的食鹽質量，觀察杯底有沒有剩餘的晶體。',
+['水溫','°C',0,100,10,20],['食鹽質量','g',0,90,1,40],['水的質量','100 g','50 g','150 g'],
+'溶解度是指在指定溫度下，每 100 g 水最多可溶解的溶質質量。模擬採用氯化鈉的近似溶解度，假設達到平衡，忽略水的蒸發。','選 100 g 水，加入 38 g 食鹽。從 20 °C 開始，每次升溫 10 °C。','記下晶體剛好完全溶解的溫度，再把水量減半。'],
+['氣體壓力與體積','gas','移動活塞，觀察固定溫度下氣體的體積和壓力有何關係。',
+['氣體體積','L',1,10,.5,5],['溫度','K',200,500,10,300],['氣體物質的量','0.2 mol','0.1 mol','0.3 mol'],
+'理想氣體滿足 pV = nRT。壓力採用絕對壓力，溫度以開爾文量度，氣體常數 R 約為 8.314 kPa·L/(mol·K)。','固定溫度和物質的量，把體積從 5 L 減半至 2.5 L。','比較兩次壓力的比值，再把溫度提高至 400 K。'],
+['單擺運動','swing','改變擺長和起始角度，比較單擺來回擺動一次所需的時間。',
+['擺長','cm',10,150,5,80],['起始角度','°',1,12,1,10],['重力環境','地球','月球','火星'],
+'在小角度下，單擺週期近似等於 2π 乘以擺長除以重力加速度的平方根。模型忽略空氣阻力，以米計算擺長。','把擺長從 25 cm 增至 100 cm，記下兩次週期。','保持擺長不變，切換到月球，觀察重力對週期的影響。'],
+['光的折射','prism','調節入射角和介質折射率，觀察光線進入另一種介質時的方向。',
+['入射角','°',0,85,1,45],['入射介質折射率','',1,2,.01,1],['第二種介質','水','玻璃','空氣','鑽石'],
+'入射角和折射角都由法線量起。當光由折射率較高的介質射向折射率較低的介質，入射角大於臨界角時，會發生全內反射。','把入射介質折射率設為 1.00，依次選擇水、玻璃和鑽石。','再設為 1.50，第二種介質選空氣，慢慢增加入射角，找出折射光線消失的位置。'],
+['歐姆定律','bolt','調節電壓和電阻，觀察流經電阻器的電流變化。',
+['電壓','V',0,12,.5,6],['電阻','Ω',10,100,5,30],['電路狀態','閉合','斷開'],
+'在溫度不變的理想電阻器中，電流等於兩端電壓除以電阻。模擬忽略電源內阻和導線電阻。','閉合電路，固定電阻，把電壓從 3 V 增至 6 V。','保持電壓不變，把電阻加倍，觀察電流。'],
+['浮力與密度','float','改變物體的密度和體積，觀察它在不同液體中的浮沉情況。',
+['物體密度','kg/m³',100,1500,50,600],['物體體積','L',1,10,1,5],['液體','水','植物油','濃鹽水'],
+'浮力等於物體排開的液體重量。物體漂浮時，浮力等於物重。模型取重力加速度為 9.81 m/s²，忽略表面張力。','選水，分別把物體密度調至 600、1000 和 1200 kg/m³。','固定物體密度為 950 kg/m³，換用植物油，再換成濃鹽水。']
+]
+
+
+const grad=(id,colors,vert=false)=>`<linearGradient id="${id}" ${vert?'x2="0" y2="1"':''}>${colors.map((c,i)=>`<stop offset="${i/(colors.length-1)}" stop-color="${c}"/>`).join('')}</linearGradient>`
+const oval=(x,y,w,h,c,op=1)=>`<ellipse cx="${x}" cy="${y}" rx="${w}" ry="${h}" fill="${c}" opacity="${op}"/>`
+const shade=(x,y,w)=>oval(x,y,w,10,'#285276',.24).replace('<ellipse','<ellipse filter="url(#blur)"')
+const label=(x,y,str,size=20,color='#244561')=>`<text x="${x}" y="${y}" text-anchor="middle" font-weight="600" font-size="${size}" fill="${color}">${str}</text>`
+const defs=`<defs>
+${grad('wall',['#acd5e8','#e1f7ff','#ebfbff','#bcdfea','#97bcda'])}
+${grad('table',['#c4dde8','#f7fdff','#d9edf6','#c6e2ec'],true)}
+${grad('glass',['#6299bc','#d5f6ff','#fff','#d9f3ff','#afe0f4','#ddf7ff','#fff','#acd3e7','#598bb0'])}
+${grad('cap',['#102c49','#24466a','#547a9f','#2e557a','#163552','#0d2c47'])}
+${grad('steel',['#507c98','#cceaf5','#fcfeff','#8eaebe','#537f99'])}
+${grad('paper',['#cde0eb','#fff','#fff','#fff','#d9e7f0'])}
+${grad('shine',['#ffffff6b','#ffffff08','#eaffff00','#ffffff33','#eaffff00','#123d6826'])}
+<filter id="blur" x="-50%" y="-100%" width="200%" height="300%"><feGaussianBlur stdDeviation="5"/></filter>
+<filter id="blur2" x="-50%" y="-100%" width="200%" height="300%"><feGaussianBlur stdDeviation="2"/></filter>
+</defs>`
+function room(){
+return `<path d="M-1200-800H1900V290H-1200" fill="url(#wall)"/>
+<g filter="url(#blur)" opacity=".72">
+<path fill="#f8ffff" d="M130-500h14V280h-14ZM384-500h20V280h-20ZM-10 64H490V80H-10Z"/>
+<path d="M-100 252h810M-160 106h226M494 99h300" stroke="#79a3bb" stroke-width="12"/>
+<path d="M-90 246h840M-160 100h226M494 93h300" stroke="white" stroke-width="9"/>
+${repeat(4,i=>`<g transform="translate(${506+i*51},${i%2?15:5})"><path fill="#effdff" d="M8 0h19v29q8 0 8 9v${49-i%2*10}H0V38q0-9 8-9Z"/><path fill="${['#69bbcd','#61abbf','#6088bb','#469fb0'][i]}" d="M1 46h33v${40-i%2*10}H1Z"/><path d="M6 0h23" stroke="#46709b" stroke-width="13"/></g>`)}
+<path d="M-10 245 25 180v-40h25v40l34 65Z" fill="#ffffffbd" stroke="#7cbbcc" stroke-width="4"/><path d="M11 236 26 204H52L68 236" fill="#33cac3"/>
+<path fill="#8ec0d5" d="M2 87V20h40v67Z"/>
+<path d="M-300 291V-56H98L12 291ZM110 270 190-60h48l-91 330Z" fill="white" opacity=".27"/>
+</g>
+<path d="M-1500 272h3200v1000H-1500Z" fill="url(#table)"/>
+<g filter="url(#blur2)" opacity=".66" transform="translate(550 157)">
+${repeat(5,i=>`<g transform="translate(${i*26} 0)"><rect x="0" width="16" height="105" rx="8" fill="#edfaff" stroke="#87afcd" stroke-width="2"/><rect x="2" y="${30+i%3*10}" width="12" height="${73-i%3*10}" rx="6" fill="${['#1bc3bf','#ffb059','#679df6','#68b9be','#6e9bcc'][i]}"/><path d="M-3 1h22" stroke="white" stroke-width="5"/></g>`)}
+<path d="M-14 38h144M-14 81h144M-14 114h144" stroke="#7298af" stroke-width="9"/><path d="M-9 38v79M126 38v79" stroke="#789bb9" stroke-width="7"/></g>
+<path d="M-650 368 162 279H210L-250 402ZM174 420l140-144h22L235 420" fill="white" opacity=".35"/>`
+}
+function bottle(x,y,color,darker,name,sub){
+return `<g transform="translate(${x},${y})">
+${shade(5,2,79)}
+${oval(0,0,49,7,darker,.24)}
+<path d="M-27-157h54v22C27-123 54-125 54-105V-9Q54 4 0 4T-54-9v-96c0-20 27-18 27-30Z" fill="url(#glass)" fill-opacity=".71" stroke="#7098b3" stroke-width="1.6"/>
+<path d="M-49-101q48-9 98 0v90q0 9-49 9t-49-9Z" fill="${color}"/>
+<path d="M-49-101q48-9 98 0v90q0 9-49 9t-49-9Z" fill="url(#shine)"/>
+${oval(0,-101,49,5,'#fff',.32)}
+<path d="M-48-11q51 10 96 0" stroke="${darker}" stroke-width="3" opacity=".6" fill="none"/>
+<path d="M-47-97v-8q1-9 16-13M-46-92v74M-41-91v53M46-102v80" stroke="white" stroke-width="4" stroke-linecap="round" opacity=".74" fill="none"/>
+<path d="M-45-86q45 6 90 0v60q-45 7-90 0Z" fill="url(#paper)" stroke="${darker}" stroke-width=".6"/>
+<path d="M-45-85q45 6 90 0v5q-45 6-90 0Z" fill="${darker}" opacity=".78"/>
+${label(0,-55,name,name.length>4?20:22,darker)}
+${label(0,-36,sub,12)}
+<rect x="-30" y="-162" width="60" height="31" rx="5" fill="url(#cap)"/>
+<rect x="-33" y="-165" width="66" height="28" rx="5" fill="url(#cap)" stroke="#193556"/>
+${repeat(16,i=>`<path d="M${i*4-30}-160v19" stroke="#b6e0ff" opacity=".24"/>`)}
+<path d="M-28-163h55" stroke="#6f99bd" stroke-linecap="round" stroke-width="2"/>
+<path d="M-29-132q29 4 58 0" stroke="white" stroke-width="2" fill="none"/></g>`
+}
+function cup(v,color,solids=0,capacity=250){
+const top=336-186*v/capacity,meniscus=Math.min(8,v*.6)
+return `<g>
+${shade(331,346,145)}
+${oval(325,347,95,10,'#427f9e',.29)}
+<path d="M213 119Q231 132 231 148V331C231 356 418 356 418 331V126Q420 108 323 108Q256 108 230 116Z" fill="url(#glass)" fill-opacity=".4" stroke="#6198b3" stroke-width="2"/>
+<path d="M230 118C270 107 420 108 417 125" stroke="white" stroke-width="4" fill="none"/>
+<path d="M238 141V329Q238 349 411 333V141" fill="url(#shine)"/>
+${v>0?`<defs>${grad('liquid',[color+'86',color,color],true)}</defs>
+<path d="M237 ${top}Q324 ${top-1.6*meniscus} 412 ${top}V${Math.max(330,top)}C412 348 237 348 237 ${Math.max(330,top)}Z" fill="url(#liquid)" opacity=".92"/>
+<path d="M237 ${top}H412V${Math.max(330,top)}C412 348 237 348 237 ${Math.max(330,top)}Z" fill="url(#shine)"/>
+${oval(324.5,top,87.5,meniscus,color)}
+${oval(324.5,top-1,85.5,meniscus*.75,'white',.34)}
+<path d="M238 ${top}Q324 ${top+2*meniscus} 411 ${top}" fill="none" stroke="white" stroke-width="1.5" opacity=".72"/>
+${repeat(Math.min(17,Math.floor(v/5)),i=>oval(255+i*43%137,top+12+(i*23)%Math.max(1,316-top),i%3+1.5,i%3+1.5,'white',.45))}
+${repeat(Math.min(100,Math.ceil(solids*2)),i=>`<rect x="${250+(i*31)%145}" y="${329-(i*19)%Math.min(solids+3,34)}" width="7" height="7" rx="1" fill="white" stroke="#a7c9e0"/>`)}`:''}
+<path d="M232 124c9 18 11 12 20 14M243 145v179M252 149v155M405 143v178" fill="none" stroke="#fff" stroke-width="5" opacity=".68" stroke-linecap="round"/>
+<path d="M411 140v185M234 149v169" stroke="white" stroke-width="2.5" opacity=".9"/>
+<path d="M213 119Q314 145 418 125" fill="none" stroke="#6695b2" stroke-width="5"/>
+<path d="M213 118Q314 141 418 124" fill="none" stroke="#faffff" stroke-linecap="round" stroke-width="3"/>
+<path d="M237 334C256 347 394 350 413 334" stroke="white" stroke-width="3.5" opacity=".95" fill="none"/>
+<g stroke="#47839c" stroke-opacity=".68" stroke-width="3" paint-order="stroke" fill="white" font-family="Arial" font-weight="600" font-size="13">
+${repeat(10,i=>`<path d="M266 ${150+i*18.6}h${i%2?13:24}" stroke="#5890a6" stroke-width="4"/><path d="M266 ${150+i*18.6}h${i%2?13:24}" stroke="white" stroke-opacity=".96" stroke-width="2.5"/>${i%2?'':`<text x="296" y="${155+i*18.6}">${capacity-i*capacity/10}</text>`}`)}
+<text x="327" y="155">mL</text></g>
+</g>`
+}
+function pipette(color){
+return `<g transform="translate(339 84) rotate(38)">
+<path d="M-11-120H11V-27L4-8V-1Q0 3-4-1V-8L-11-27Z" fill="url(#glass)" stroke="#528aa9" stroke-width="1.8"/>
+<path d="M-8-83H8V-28L2-9V-2H-2V-9L-8-28Z" fill="${color}"/>
+<path stroke="white" stroke-width="2.8" d="M-6-106v77" opacity=".8"/>
+${repeat(6,i=>`<path d="M10 ${-34-i*12}h-7" stroke="#396987" stroke-width="2"/>`)}
+<rect x="-16" y="-179" width="32" height="75" rx="16" fill="url(#cap)"/>
+<rect x="-20" y="-119" width="40" height="20" rx="5" fill="url(#cap)"/>
+<path d="M-16-102h32" stroke="#6798bd" stroke-width="2"/>
+</g><g id="droplet"><path d="M337 92c-2 6-8 12-8 17a8 8 0 1 0 16 0c0-5-6-11-8-17" fill="${color}" stroke="#407b9d" stroke-opacity=".45"/>${oval(334,107,1.7,3,'white',.78)}</g>`
+}
+const svg=body=>`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 650 390" preserveAspectRatio="xMidYMid meet" style="overflow:visible;font-family:Arial,'PingFang HK',sans-serif">${defs}${body}</svg>`
+function chemistry(a,b,k){
+const volume=a+b,delta=volume ? .1*(a-b)/volume : 0
+const pH=7-Math.asinh(delta/2e-7)/Math.LN10
+const neutral=a===b, state=neutral?'中性':a>b?'酸性':'鹼性'
+const scale=['#e82b47','#f83c4d','#fc6252','#ff913d','#ffb83c','#ffda3d','#a9d641','#12cc93','#16c0b8','#03a4de','#3979e5','#4455da','#673dd1','#8a36b1','#8a36b1']
+const col=[scale[Math.round(pH)],pH>8.2?'#fc51ac':'#bee3f2',pH<3.1?'#ee4140':pH<4.4?'#ff8a3c':'#fbd14b','#bee3f2'][k]
+const desc=[['紅色','紅色','紅色','橙色','橙黃色','黃色','黃綠色','綠色','青綠色','藍色','藍色','藍紫色','紫色','紫色','紫色'][Math.round(pH)],pH>8.2?'粉紅色':'無色',pH<3.1?'紅色':pH<4.4?'橙色':'黃色','無色'][k]
+const obs=!volume?'燒杯是空的。加入鹽酸或氫氧化鈉溶液後，便可量度 pH 值。':(neutral?'鹽酸和氫氧化鈉恰好完全中和，生成氯化鈉和水。':(a>b?'鹽酸':'氫氧化鈉溶液')+(a*b?'過量。':'是杯內唯一的溶液。'))+`溶液呈${state}，${desc==='無色'?'外觀無色。':`顏色為${desc}。`}`
+const picture=room()+bottle(127,319,'#ff8491','#d83950','HCl','鹽酸')+bottle(524,319,'#5daeff','#176ad5','NaOH','氫氧化鈉')+cup(volume,col)+(k===3?'':pipette('#18bfae'))
+return [picture,'pH 值',volume?pH.toFixed(2):'—',volume?state:'空杯',`總體積 ${volume} mL`,pH/14,obs,'<span class="red">HCl</span> + <span class="blue">NaOH</span> → NaCl + H₂O']
+}
+
+
+const board=`<defs><pattern id="grid" width="28" height="28" patternUnits="userSpaceOnUse"><path d="M28 0H0V28" fill="none" stroke="#77afcb" stroke-opacity=".25"/></pattern></defs><path d="M-1500-1500h3700v3700h-3700Z" fill="#eaf6fc"/><path d="M-1500-1500h3700v3700h-3700Z" fill="url(#grid)"/>`
+function dilute(a,b,k){
+const c=[1,.5,.2][k]*a/(a+b)
+const color=`#${Math.round(172-165*c).toString(16).padStart(2,'0')}${Math.round(222-117*c).toString(16)}f5`
+return [room()+bottle(127,319,'#439fff','#176ad5','CuSO₄','硫酸銅溶液')+bottle(524,319,'#d5f4ff','#4f8596','H₂O','蒸餾水')+cup(a+b,color)+pipette('#a8def4'),'濃度',c.toFixed(3),'mol/L',`共 ${a+b} mL`,c,`溶液中的硫酸銅總量不變。${b?`加水後的濃度是原來的 ${(100*a/(a+b)).toFixed(1)}%，溶液的藍色變淺了。`:'這是未經稀釋的原液。'}`,'C₁V₁ = C₂V₂']
+}
+function dissolve(a,b,k){
+const water=[100,50,150][k],limit=[35.7,35.8,36,36.3,36.6,37,37.3,37.8,38.4,39,39.8][a/10],max=+(limit*water/100).toFixed(2),left=+Math.max(0,b-max).toFixed(2)
+const thermometer=`<g transform="translate(143 102)"><rect x="-13" width="26" height="193" rx="13" fill="white" stroke="#6084a5" stroke-width="3"/><rect x="-5" y="${171-a*1.5}" width="10" height="${22+a*1.5}" fill="#f8656d" rx="5"/>${oval(0,195,20,20,'#f8656d')}${repeat(11,i=>`<path d="M14 ${171-15*i}h10" stroke="#326788" stroke-width="2"/>`)}${label(55,90,a+' °C')}</g>`
+return [room()+thermometer+bottle(524,319,'#f6feff','#457799','NaCl','食鹽')+cup(water,'#88d8fa',left),'已溶解',+Math.min(b,max).toFixed(2)+' g',b>=max?'飽和':'未飽和',`未溶 ${left} g`,Math.min(1,b/max),`在 ${a} °C 時，每 100 g 水約能溶解 ${limit} g 食鹽。${left?`杯底剩下 ${left} g 食鹽。`:b===max?'溶液剛好飽和。':`還能再溶解約 ${+(max-b).toFixed(2)} g 食鹽。`}`,'最多可溶解的質量 = 水的質量 × 溶解度 ÷ 100']
+}
+function gas(a,b,k){
+const n=[.2,.1,.3][k],p=n*8.314*b/a,h=a*23
+let g=board+`<rect x="180" y="${332-h}" width="290" height="${h}" fill="#96d8f7" opacity=".5"/><path d="M175 73v260h300V73" stroke="#427ba0" stroke-width="9" fill="none"/><rect x="304" y="${246-h}" width="42" height="71" fill="url(#steel)"/><rect x="257" y="${234-h}" width="136" height="16" fill="#164968" rx="6"/><rect x="181" y="${310-h}" width="288" height="22" fill="url(#cap)" rx="5"/>`
+g+=repeat(Math.round(130*n),i=>oval(192+((i*71+41*Math.sin(i*1.3)+51)%265),338-h+((i*43+17*Math.cos(i*3.3))%117)/117*(h-14),4,4,b>=400?'#e76149':'#087bba'))
+g+=repeat(11,i=>`<path d="M476 ${332-23*i}h18" stroke="#427ba0" stroke-width="2"/>${label(528,338-23*i,i+' L',15)}`)
+return [g,'壓力',p.toFixed(1),'kPa',`${a} L`,p/1250,`氣體的物質的量為 ${n} mol，溫度為 ${b} K。保持兩者不變，體積減半，壓力就會加倍。`,'pV = nRT']
+}
+function pendulum(a,b,k){
+const g=[9.81,1.62,3.71][k],period=2*Math.PI*Math.sqrt(a/100/g),L=1.8*a
+let scene=board+`<path d="M188 40h274" stroke="#2f5168" stroke-width="17" stroke-linecap="round"/><path d="M325 46V354" stroke="#649cb3" stroke-width="2" stroke-dasharray="6 7"/><g id="swing" transform="rotate(${b} 325 46)"><path d="M325 46v${L}" stroke="#244059" stroke-width="3"/>${oval(325,46+L,17,17,'url(#cap)')}${oval(320,40+L,5,5,'white',.64)}</g>${oval(325,46,7,7,'#00a891')}<path d="M205 46h18m-9 0v${L}m-9 0h18" stroke="#37667e" fill="none" stroke-width="2"/>${label(153,53+L/2,a+' cm')}${label(502,165,'g = '+g+' m/s²')}`
+return [scene,'週期',period.toFixed(2),'秒',labs[4][5][k+1],period/7,`擺球每 ${period.toFixed(2)} 秒完成一次來回擺動。在小角度近似下，改變起始角度只會影響擺幅，週期不變。`,'T ≈ 2π √(L / g)']
+}
+function optics(a,b,k){
+const n=[1.33,1.5,1,2.42][k],rad=Math.PI/180,s=b*Math.sin(a*rad)/n,total=s>1,t=total?a:Math.asin(s)/rad
+const ray=(angle,reflect,c)=>`<g transform="translate(325 197) rotate(${angle})"><path d="M0 0V${reflect?-160:160}" stroke="${c}" stroke-width="5" stroke-linecap="round"/><path d="M-10 0h20L0 22Z" fill="${c}" transform="translate(0 ${reflect?-83:70}) scale(1 ${reflect?-1:1})"/></g>`
+let pic=board+`<path fill="#79c9ec" fill-opacity=".54" d="M-1000 197h3000v1000h-3000Z"/><path d="M-1000 197h3000M325 15v360" stroke="#417da2" stroke-width="2" stroke-dasharray="7 5"/>${ray(-a,true,'#ef604c').replace('scale(1 -1)','scale(1 1)')}${ray(total?t:-t,total,'#007b8d')}${label(103,116,'n₁ = '+b.toFixed(2))}${label(122,287,labs[5][5][k+1]+'  n₂ = '+n.toFixed(2))}${label(370,33,'法線',16)}${oval(325,197,5,5,'white')}`
+return [pic,'折射角',total?'—':t.toFixed(1)+'°',total?'全內反射':'折射',`入射 ${a}°`,total?0:t/90,total?'入射角超過臨界角，光線全部反射回第一種介質。':a===0||n===b?'光線方向不變。':n>b?'光線進入折射率較高的介質，向法線偏折。':'光線進入折射率較低的介質，偏離法線。','n₁ sin θ₁ = n₂ sin θ₂']
+}
+function ohm(a,b,k){
+const current=k?0:a/b
+let diagram=board+`<g stroke="#264965" stroke-width="6" fill="none" stroke-linejoin="round" stroke-linecap="round"><path d="M133 185V99H265m120 0h132v198H370m-90 0H133v-86M97 185h72m-54 26h36M280 297l90 ${k?-48:0}"/><rect x="265" y="77" width="120" height="44" fill="#fff5d6"/>${oval(517,197,31,31,'white')}${oval(280,297,6,6,'#0dac9d')}${oval(370,297,6,6,'#0dac9d')}</g>${label(325,107,b+' Ω')}${label(517,206,'A',26)}${label(76,150,a+' V')}${label(184,175,'+')}${label(184,234,'−')}${label(325,207,(current*1000).toFixed(1)+' mA',32,'#00867d')}${label(325,346,k?'斷開':'閉合')}`
+return [diagram,'電流',+current.toFixed(3),'A',`功率 ${+(a*current).toFixed(2)} W`,current/1.2,k?'開關斷開，電路沒有形成通路，因此沒有電流。':`在 ${a} V 電壓下，流經 ${b} Ω 電阻器的電流為 ${+(1000*current).toFixed(1)} mA。保持電阻不變，電流與電壓成正比。`,'I = V / R']
+}
+function buoyancy(a,b,k){
+const d=[1000,900,1200][k],r=Math.min(1,a/d),side=55*Math.cbrt(b),y=a>d?333-side:a===d?245-side/2:151-side*(1-r),f=d*b*r*.00981
+let pic=board+`<rect x="${325-side/2}" y="${y}" width="${side}" height="${side}" rx="6" fill="#edac5e" stroke="#bb752f" stroke-width="3"/><path d="M108 151H542V333H108Z" fill="${['#2da5ec','#eab738','#0ab6af'][k]}" opacity=".48"/><path d="M108 85V333H542V85" fill="none" stroke="#346183" stroke-width="7" stroke-linecap="round"/>${label(191,292,d+' kg/m³',19)}${label(325,372,labs[7][5][k+1])}`
+return [pic,'浮力',f.toFixed(2),'N',`浸入 ${+(100*r).toFixed(1)}%`,r,`液體密度為 ${d} kg/m³。`+(a>d?'物體密度較高，重力大於浮力，物體沉到底部。':a===d?'物體密度與液體相同，可以懸浮在液體中。':'物體密度較低，漂浮在液面上。此時浮力等於物重。'),'F = ρ液 g V排']
+}
+const models=[chemistry,dilute,dissolve,gas,pendulum,optics,ohm,buoyancy]
+
+const reduced=matchMedia('(prefers-reduced-motion: reduce)')
+let selected=0,inputs=[],result,anim,started,elapsed=0,paused=false,notifyTimer
+const modal=$('dialog'),content=$('#content'),folded=[false,false]
+function read(key,otherwise){try{return JSON.parse(localStorage.getItem('science-v1-'+key))??otherwise}catch{return otherwise}}
+function store(key,data){try{localStorage.setItem('science-v1-'+key,JSON.stringify(data));return true}catch{return false}}
+function savedList(key){const saved=read(key,[]);return Array.isArray(saved)?saved:[]}
+const stars=savedList('stars').filter(x=>Number.isInteger(x)&&labs[x])
+const records=savedList('log').filter(r=>r&&Number.isInteger(r.id)&&labs[r.id]&&Number.isFinite(r.date)&&Array.isArray(r.v)&&r.v.length===3&&r.v.every(Number.isFinite)&&r.v.slice(0,2).every((x,j)=>x>=labs[r.id][3+j][2]&&x<=labs[r.id][3+j][3]&&Math.abs(x/labs[r.id][3+j][4]-Math.round(x/labs[r.id][3+j][4]))<1e-6)&&Number.isInteger(r.v[2])&&r.v[2]>=0&&labs[r.id][5][r.v[2]+1])
+function toast(s){clearTimeout(notifyTimer);$('#toast').textContent=s;$('#toast').hidden=false;notifyTimer=setTimeout(()=>$('#toast').hidden=true,2400)}
+function show(title,html){$('#dialogTitle').textContent=title;content.innerHTML=html;if(!modal.open)modal.showModal();modal.scrollTop=0}
+$('#close').onclick=()=>modal.close()
+modal.onclick=e=>{if(e.target===modal){let r=modal.getBoundingClientRect();if(e.clientX<r.left||e.clientX>r.right||e.clientY<r.top||e.clientY>r.bottom)modal.close()}}
+function theme(on){document.documentElement.classList.toggle('dark',on);$('#theme').innerHTML=icon(on?'sun':'moon');$('#theme').title=on?'切換淺色模式':'切換深色模式';$('#theme').setAttribute('aria-label',$('#theme').title)}
+theme(read('dark',false));$('#theme').onclick=()=>{let on=!document.documentElement.classList.contains('dark');theme(on);store('dark',on)}
+function item(i){return `<button class="item ${selected===i?'selected':''}" data-lab="${i}" ${selected===i?'aria-current="true"':''}>${icon(labs[i][1])}${labs[i][0]}</button>`}
+function list(){
+const q=$('#search').value.toLowerCase().trim()
+$('#list').innerHTML=['化學','物理'].map((name,j)=>{
+const rows=labs.map((l,i)=>(i<4?0:1)===j&&(name+l.join(' ')).toLowerCase().includes(q)?item(i):'').join('')
+return rows?`<div class="group"><button class="category ${j?'physics':''}" data-fold="${j}" aria-expanded="${!folded[j]}">${icon(j?'atom':'chem')}${name}實驗${icon('down')}</button><div ${folded[j]?'hidden':''}>${rows}</div></div>`:''
+}).join('')||'<p class="empty">找不到相符的實驗<br>試試搜尋「酸」或「光」</p>'
+}
+$('#search').oninput=()=>{folded.fill(false);list()}
+$('#search').onkeydown=e=>{if(e.key==='Enter')$('#list .item')?.click()}
+$('#list').onclick=e=>{const button=e.target.closest('[data-fold]');if(button){const j=+button.dataset.fold;folded[j]=!folded[j];button.setAttribute('aria-expanded',!folded[j]);button.nextElementSibling.hidden=folded[j]}}
+function menu(on){document.body.classList.toggle('menu',on);$('#menu').setAttribute('aria-expanded',on);$('header').inert=$('main').inert=on;if(on)$('#closeMenu').focus();else if($('#menu').offsetWidth)$('#menu').focus()}
+$('#menu').onclick=()=>menu(true);$('#backdrop').onclick=$('#closeMenu').onclick=()=>menu(false)
+window.addEventListener('resize',()=>{if(innerWidth>1080&&document.body.classList.contains('menu'))menu(false)})
+function select(i,restore){
+if(modal.open)modal.close();if(document.body.classList.contains('menu'))menu(false)
+selected=i;$('#search').value='';folded[i<4?0:1]=false;list();renderStar();const lab=labs[i]
+$('h1').textContent=lab[0];$('#intro').textContent=lab[2];$('#subject').textContent=i<4?'化學':'物理';$('#subject').className=i<4?'':'phys'
+$('#formulaTitle').innerHTML=icon('formula')+(i?'實驗公式':'反應方程式')
+inputs=restore?[...restore]:[lab[3][5],lab[4][5],0];paused=reduced.matches;elapsed=0
+$('#params').innerHTML=[lab[3],lab[4]].map(([name,u,min,max,step],j)=>{
+const attr=`min="${min}" max="${max}" step="${step}" value="${inputs[j]}"`,color=j?'#3889ed':i?'#00a699':'#f26370'
+return `<div class="field" style="--accent:${color}"><div class="row"><label class="flex" for="range${j}">${!i?icon('drop'):''}${name}</label><div class="value"><input type="number" inputmode="decimal" aria-label="${name} ${u}" id="num${j}" ${attr} style="width:${Math.max(3,String(max).length,step<1?4:0)}ch"><small>${u}</small></div></div><input type="range" id="range${j}" ${attr}><div class="legend"><div>${min} ${u}</div><div>${max} ${u}</div></div></div>`
+}).join('')+`<div class="field"><label for="choice">${lab[5][0]}</label><div class="selectWrap"><select id="choice">${lab[5].slice(1).map((s,k)=>`<option ${inputs[2]===k?'selected':''}>${s}</option>`).join('')}</select>${icon('down')}</div></div>`
+for(let j=0;j<2;j++){
+const r=$('#range'+j),n=$('#num'+j)
+const sync=()=>{inputs[j]=+r.value;r.style.setProperty('--pct',100*(r.value-r.min)/(r.max-r.min)+'%');r.setAttribute('aria-valuetext',r.value+' '+lab[3+j][1])};sync()
+r.oninput=()=>{n.value=r.value;sync();update()}
+n.oninput=()=>{if(n.value!==''&&n.validity.valid){r.value=n.value;sync();update()}}
+n.onchange=n.onblur=()=>{if(n.value!=='')r.value=n.value;n.value=r.value;sync();update()}
+n.onkeydown=e=>{if(e.key==='Enter')n.blur()}
+}
+$('#choice').onchange=e=>{inputs[2]=e.target.selectedIndex;update()}
+$('#pause').hidden=i!==4;update()
+}
+function stepSwing(){const angle=inputs[1]*Math.cos((performance.now()-started)*Math.sqrt([9.81,1.62,3.71][inputs[2]]/(inputs[0]/100))/1000);$('#swing').setAttribute('transform',`rotate(${angle} 325 46)`);anim=requestAnimationFrame(stepSwing)}
+function playState(){let b=$('#pause');b.innerHTML=icon(paused?'play':'pause');b.title=paused?'開始擺動':'暫停擺動';b.setAttribute('aria-label',b.title);if(!paused){started=performance.now()-elapsed;stepSwing()}}
+$('#pause').onclick=()=>{if(!paused){elapsed=performance.now()-started;cancelAnimationFrame(anim)}paused=!paused;playState()}
+function update(){
+cancelAnimationFrame(anim)
+const i=selected;result=models[i](...inputs)
+const [picture,metric,num,status,extra,frac,obs,formula]=result
+$('#scene').innerHTML=svg(picture);$('#scene').setAttribute('aria-label',labs[i][0]+'。'+obs)
+$('#metric').textContent=metric;$('#number').textContent=num;$('#status').textContent=status;$('#extra').textContent=extra;$('#observe').textContent=obs;$('#formula').innerHTML=formula
+const tint=i===0&&status==='酸性'?'#db4255':i===0&&status==='鹼性'?'var(--blue)':'var(--teal)'
+$('#number').style.color=$('#status').style.color=tint;$('#status').style.background=`color-mix(in srgb, ${tint} 11%, transparent)`
+$('#pointer').style.left=(100*frac)+'%';$('#ticks').title=i===2?'飽和度':i===7?'浸入體積百分比':metric;$('#pointer').hidden=num==='—'
+const levels=[[],['0','0.25','0.5','0.75','1 mol/L'],['0','25','50','75','100%'],['0','250','500','750','1000','1250'],['0','1','2','3','4','5','6','7 s'],['0°','15°','30°','45°','60°','75°','90°'],['0','0.3','0.6','0.9','1.2 A'],['0','25','50','75','100%']]
+$('.bar').style.background=i?`linear-gradient(90deg,var(--btn) ${frac*100}%,var(--line) ${frac*100}%)`:''
+$('#ticks').innerHTML=i?levels[i].map(t=>`<div>${t}</div>`).join(''):repeat(15,j=>`<span>${j}</span>`)
+if(i===4){elapsed=0;playState()}
+}
+function navigate(id,v){select(id,v);window.scrollTo(0,0);$('main').focus({preventScroll:true})}
+document.addEventListener('click',e=>{const b=e.target.closest('[data-lab]');if(b)navigate(+b.dataset.lab)})
+$('#home').onclick=()=>{if($('#menu').offsetWidth)menu(true);else{$('#search').focus();$('#search').select()}}
+$('#reset').onclick=()=>{select(selected);toast('已重設實驗條件')}
+$('#guide').onclick=()=>{let l=labs[selected];show(l[0]+'指南',`<h3>實驗原理</h3><p>${l[6]}</p><h3>試一試</h3><ol><li>${l[7]}</li><li>${l[8]}</li></ol><h3>目前結果</h3><p>${result[6]}</p>`)}
+$('#help').onclick=()=>show('使用說明',`<h3>選擇實驗</h3><p>從實驗列表選擇題目。手機版可按左上角的選單。按書本圖示查看原理和建議步驟，按星號收藏實驗。</p><h3>比較結果</h3><p>拖動滑桿或輸入數值，每次只改變一個條件。按「記錄數據」保留讀數，再從頂部的「實驗紀錄」重載條件或匯出 CSV。</p><h3>儲存方式</h3><p>資料只儲存在此瀏覽器。私密瀏覽、移動檔案或清除瀏覽資料可能令紀錄遺失，請匯出重要數據。</p><h3>模型限制</h3><p>圖像、顏色及器材比例為示意，計算採用簡化模型。實際操作須由老師指導。</p>`)
+function renderStar(){const yes=stars.includes(selected);$('#fav').setAttribute('aria-pressed',yes);$('#fav').title=yes?'取消收藏':'收藏實驗';$('#fav').setAttribute('aria-label',$('#fav').title)}
+$('#fav').onclick=()=>{let j=stars.indexOf(selected);if(j===-1)stars.push(selected);else stars.splice(j,1);renderStar();toast((j===-1?'已加入收藏':'已取消收藏')+(store('stars',stars)?'':'，只限本次使用'))}
+$('#favorites').onclick=()=>show('我的收藏',stars.map(item).join('')||'<p class="empty">按實驗名稱旁的星號，就能在這裏找到收藏的實驗。</p>')
+$('#save').onclick=()=>{records.unshift({id:selected,v:[...inputs],date:Date.now()});toast(store('log',records)?'已加入實驗紀錄':'本次已記錄，請在關閉前匯出 CSV')}
+function row(r){const l=labs[r.id],v=r.v,o=models[r.id](...v);return [new Date(r.date).toLocaleString('zh-HK',{hour12:false}),l[0],...v.slice(0,2).map((x,j)=>l[j+3][0]+' '+x+' '+l[j+3][1]),l[5][0]+' '+l[5][v[2]+1],o[1],o[2],o[3],o[4]]}
+function showRecords(){
+show('實驗紀錄',records.length?`<div class="row" style="margin-bottom:15px"><span>${records.length} 筆紀錄</span><button class="outline" id="csv">匯出 CSV</button></div>`+records.map((r,j)=>{const [time,name,a,b,c,m,val,tag,extra]=row(r);return `<article class="entry"><div><b>${name}</b><small>${time}</small><p>${a} · ${b} · ${c}</p><strong>${m} ${val} ${tag} · ${extra}</strong></div><button data-load="${j}">重載</button><button class="square" data-remove="${j}" aria-label="刪除這筆紀錄">${icon('trash')}</button></article>`}).join(''):'<p class="empty">還沒有紀錄。調整實驗條件後，按「記錄數據」儲存讀數。</p>')
+if(records.length)$('#csv').onclick=()=>{
+const data=[['時間','實驗','條件一','條件二','條件三','量度項目','讀數','單位或狀態','附加資料'],...records.map(row)].map(line=>line.map(x=>'"'+String(x).replaceAll('"','""')+'"').join(',')).join('\r\n')
+const link=document.createElement('a');link.href=URL.createObjectURL(new Blob(['\ufeff',data],{type:'text/csv;charset=utf-8'}));link.download='理化實驗紀錄.csv';document.body.append(link);link.click();link.remove();setTimeout(()=>URL.revokeObjectURL(link.href),30000)
+}}
+$('#records').onclick=showRecords
+content.onclick=e=>{let b=e.target.closest('button');if(!b)return;if(b.dataset.load!=null){const r=records[b.dataset.load];navigate(r.id,r.v)}if(b.dataset.remove!=null){if(!b.dataset.confirm){b.textContent='確認刪除';b.className='';b.dataset.confirm='yes';return}records.splice(+b.dataset.remove,1);store('log',records);showRecords()}}
+$('#expand').onclick=()=>{const big=$('.sim').classList.toggle('big');const button=$('#expand');button.innerHTML=icon(big?'shrink':'expand');button.title=big?'還原模擬畫面':'放大模擬畫面';button.setAttribute('aria-label',button.title);for(const el of document.querySelectorAll('header,aside,.titlebar,.info,.controls'))el.inert=big;button.focus({preventScroll:true})}
+document.addEventListener('keydown',e=>{if(e.key==='Escape'&&!modal.open){if($('.sim.big'))$('#expand').click();else if(document.body.classList.contains('menu'))menu(false)}})
+select(0)
+</script>
+</body>
+</html>
