@@ -3,8 +3,8 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<title>理化實驗室｜互動模擬實驗</title>
-<meta name="description" content="改變溶液體積、擺長和入射角，觀察八個物理及化學模擬實驗，記錄和比較數據。">
+<title>理化實驗室｜24 個互動模擬實驗</title>
+<meta name="description" content="改變溶液體積、擺長和入射角，觀察 24 個物理及化學模擬實驗，記錄和比較數據。">
 <meta name="site-kind" content="software"><meta name="page-type" content="software">
 <meta name="theme-color" content="#07988e">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 40 40'%3E%3Cpath d='M13 4H27M16 4V16L6 33Q6 36 10 36H30Q35 36 34 32L24 16V4' fill='%2315c9b1' stroke='%2316324b' stroke-width='3'/%3E%3C/svg%3E">
@@ -203,6 +203,31 @@ dialog{padding:18px}
 @media(min-width:1081px) and (max-height:850px){#art{max-width:165px;padding:15px 0}.item{height:41px}.group+.group{padding-top:12px;margin-top:12px}aside{padding-top:20px}.search{margin-bottom:16px}.titlebar{margin-bottom:20px}#desk{padding-top:24px}.info{margin-top:17px;padding-block:20px}#params{gap:18px;margin-block:18px 25px}}
 @media(max-width:735px){.titlebar>div:first-child>.flex{padding-right:84px}.titlebar h1{font-size:clamp(19px,5.6vw,24px)}.value input{font-size:16px}#number{font-size:22px}.meters .row{column-gap:10px}.readout{font-size:13px}.field label{gap:4px}#menu,#help,#theme,.tabs button{min-height:44px}.tabs #home{display:none}.stage{min-height:200px}}
 @media(max-width:359px){.brand{letter-spacing:0}.brand svg{width:23px}.titlebar .flex{gap:4px}#actions{gap:4px}.field label{font-size:13px}.row{gap:5px}.buttons{gap:7px}#save{padding:0 8px}.value{padding:4px 5px}}
+
+.sectionTitle small{font:600 13px Arial;color:var(--muted);padding:4px 7px;border-radius:7px;background:var(--field);margin-left:3px;vertical-align:middle}
+aside{height:calc(100dvh - var(--head));min-height:0;position:sticky;top:0}
+aside .sectionTitle,aside .search,.subjects{flex-shrink:0}
+aside .search{margin-bottom:15px}
+.subjects{display:flex;gap:3px;border-radius:11px;padding:4px;background:var(--field);margin-bottom:12px}
+.subjects button{flex:1;gap:5px;border-radius:8px;color:var(--text);height:39px;font-size:14px}
+.subjects button .i{width:17px}
+.subjects b{font:600 12px Arial;color:var(--muted)}
+.subjects button[aria-pressed=true]{background:var(--paper);box-shadow:0 1px 4px #244c6920;color:var(--teal)}
+#physTab[aria-pressed=true]{color:var(--blue)}
+.subjects button[aria-pressed=true] b{color:inherit}
+.groupName{font-size:14px;color:var(--muted);font-weight:650;padding:7px 13px}
+.group[hidden]+.group{border:none;margin:0;padding:0}
+#list{min-height:0;overflow:auto;scrollbar-width:thin;scrollbar-color:var(--line) transparent;overscroll-behavior:contain}
+#list .item{padding:0 10px;gap:10px}
+#list .item:focus-visible{outline-offset:-3px}
+#list .item.selected:after{flex-shrink:0}
+#list .group:last-child .selected{background:#4587ff1c;color:var(--blue)}
+#art{flex-shrink:0;padding:15px 0}
+@media(max-height:980px){#art{display:none}}
+@media(max-width:1080px){aside{position:fixed;height:100dvh;padding-bottom:12px}}
+@media(max-width:735px){#list .item{height:45px}.meters .row{flex-wrap:wrap}.titlebar h1{letter-spacing:0}.field label{font-size:14px}.tag{padding-inline:6px}.result{flex-wrap:wrap}}
+@media(max-width:375px){.titlebar #subject{display:none}}
+@media(max-height:480px){aside .search{margin-bottom:6px}aside .sectionTitle{margin-bottom:2px}aside{padding-top:3px}.subjects{margin-bottom:4px}}
 </style>
 </head>
 <body>
@@ -220,8 +245,12 @@ dialog{padding:18px}
 <div class="shell">
 <div id="backdrop"></div>
 <aside aria-label="實驗列表">
-<div class="sectionTitle">實驗列表<button id="closeMenu" aria-label="關閉實驗列表" class="square" data-icon="x"></button></div>
-<label class="search" data-icon="search"><input type="search" placeholder="搜尋實驗…" aria-label="搜尋實驗" id="search"></label>
+<div class="sectionTitle"><span>實驗列表 <small>24</small></span><button id="closeMenu" aria-label="關閉實驗列表" class="square" data-icon="x"></button></div>
+<label class="search" data-icon="search"><input type="search" placeholder="搜尋兩科實驗…" aria-label="搜尋實驗" id="search"></label>
+<div class="subjects" aria-label="選擇科目" role="group">
+<button id="chemTab" data-icon="chem" aria-pressed="true">化學 <b>12</b></button>
+<button id="physTab" data-icon="atom" aria-pressed="false">物理 <b>12</b></button>
+</div>
 <div id="list"></div>
 <div id="art"></div>
 </aside>
@@ -478,39 +507,264 @@ return [pic,'浮力',f.toFixed(2),'N',`浸入 ${+(100*r).toFixed(1)}%`,r,`液體
 }
 const models=[chemistry,dilute,dissolve,gas,pendulum,optics,ohm,buoyancy]
 
+
+// Preserve the original eight indices so local records keep their meaning.
+const subjectOf=i=>i<4||i>=8&&i<16?0:1
+const extraTicks=[]
+const round=(x,n=2)=>+x.toFixed(n)
+const teal='#007d79',navy='#204666',coral='#d54a41',sky='#1b70bd'
+const segment=(x,y,X,Y,c=navy,w=3,dash='')=>`<path d="M${x} ${y}L${X} ${Y}" stroke="${c}" stroke-width="${w}" stroke-dasharray="${dash||'none'}" stroke-linecap="round"/>`
+const box=(x,y,w,h,c,r=6,edge='none')=>`<rect x="${x}" y="${y}" width="${w}" height="${h}" fill="${c}" rx="${r}" stroke="${edge}" stroke-width="2"/>`
+const pill=(x,y,txt,c=navy,w=155)=>box(x-w/2,y-23,w,37,'#ffffffed',10,'#bcdce9')+label(x,y+3,txt,18,c)
+const dot=(x,y,r,c)=>oval(x,y,r,r,c)
+function addLab(title,ico,intro,u,v,options,why,first,next,max,compute){
+ const i=labs.length
+ labs.push([title,ico,intro,u,v,options,why,first,next])
+ extraTicks.push(Array.from({length:5},(_,n)=>String(round(max*n/4,3))))
+ models.push((a,b,k)=>{
+ const [picture,name,value,unit,extra,comment,formula,needle=value]=compute(a,b,k,options[k+1])
+ return [picture,name,value,unit,extra,needle/max,comment,formula]
+ })
+}
+Object.assign(paths,{
+ paper:'M5 2h14v20H5zM5 17h14M5 6h14M9 13h1m4-4h1',crystal:'M3 9l5-6h8l5 6-9 12ZM3 9h18M8 3l4 6 4-6M12 9v12',
+ wave:'M2 12h2l3-8 4 16 4-16 3 8h4',spring:'M5 3h14M12 3v2l5 2-10 3 10 3-10 3 5 2v3',
+ lever:'M2 11l20-4M8 21l4-9 4 9H8ZM5 10V4h4v5M17 8V3h3v4',lens:'M12 2q-8 10 0 20 8-10 0-20ZM2 12h20M3 6l18 12',
+ fall:'M4 21h16M12 10v7m-4-4 4 4 4-4M15 5a3 3 0 1 1-6 0 3 3 0 1 1 6 0',
+ circuit:'M3 12h4m10 0h4M7 5v14m10-14v14M7 5h2m6 0h2M7 19h2m6 0h2M9 3h6v4H9zM9 17h6v4H9z',
+ car:'M3 15v-4l5-1 3-5h6l3 5 1 5h-2m-5 0H9m-5 0H3m6 0a2.5 2.5 0 1 1-5 0 2.5 2.5 0 1 1 5 0m10 0a2.5 2.5 0 1 1-5 0 2.5 2.5 0 1 1 5 0M2 21h20',
+ graph:'M3 3v18h18M6 6q2 11 14 11',scale:'M3 6h18M12 3v18M7 21h10M6 6l-4 9h8ZM18 6l-4 9h8Z'
+})
+addLab('紙層析分離','paper','改變溶劑前沿的位置，比較墨水中兩種色素在濾紙上移動的距離。',
+ ['溶劑移動距離','cm',2,12,.5,10],['色素 A 的 Rf','',.1,.9,.05,.75],['色素 B 的 Rf','0.30','0.55','0.80'],
+ '比移值 Rf 是色素移動距離除以溶劑前沿移動距離，兩者都從起點量度。這裏用假設的比移值模擬色素與溶劑的組合。斑點寬度只作示意。',
+ '把兩種色素的 Rf 都調至 0.30，觀察兩個斑點的位置。','把 A 改為 0.75，再將溶劑移動距離加倍。比較兩個斑點的間距。',12,
+ (a,b,k,s)=>{
+ const h=a*20,c=+s,gap=round(a*Math.abs(b-c),3),y=315-h
+ let view=room()+shade(325,354,134)+box(229,32,192,323,'#fffdf7',5,'#92aabc')+box(230,y,190,353-y,'#e3f3f6',0)+segment(229,315,421,315,navy,2,'4 4')+segment(229,y,421,y,sky,3,'7 5')
+ view+=repeat(13,n=>segment(230,315-20*n,242,315-20*n,navy,1.5)+label(213,321-20*n,n,15))+label(211,54,'cm',16)
+ view+=oval(325,315-h*b,21,10,'#f04b72',.83)+oval(325,315-h*c,19,9,'#2770db',.78)+segment(420,y,454,y,sky,2)+label(520,y+6,'溶劑前沿',19,sky)+label(475,321,'起點',18)
+ view+=pill(111,152,'A  '+round(a*b,3)+' cm','#b42850',153)+pill(111,211,'B  '+round(a*c,3)+' cm',sky,153)
+ return [view,'斑點間距',gap,'cm',gap?'分開':'重疊',gap?`色素 ${b>c?'A':'B'} 移動得較遠。兩種色素的 Rf 相差 ${round(Math.abs(b-c))}，溶劑移動 ${a} cm 後，兩個斑點的中心相距 ${gap} cm。`:'兩種色素的 Rf 相同，斑點重疊。只看到一個斑點，仍有可能是混合物。','Rf = 色素移動距離 ÷ 溶劑移動距離']
+})
+addLab('沉澱反應','tube','混合氯化鈣和碳酸鈉溶液，找出哪一種離子會先用完。',
+ ['氯化鈣溶液','mL',0,100,5,50],['碳酸鈉溶液','mL',0,100,5,40],['兩種溶液的濃度','0.10 mol/L','0.05 mol/L','0.20 mol/L'],
+ '鈣離子與碳酸根離子以 1 比 1 結合，形成白色碳酸鈣。假設反應完全，忽略碳酸鈣在水中的微量溶解，摩爾質量取 100 g/mol。',
+ '固定氯化鈣溶液為 50 mL，逐步增加碳酸鈉溶液至 100 mL。','找出沉澱質量開始維持不變的位置，再將兩種溶液的濃度同時加倍。',2,
+ (a,b,k,s)=>{
+ const mass=round(Math.min(a,b)*parseFloat(s)/10,3)
+ const view=room()+bottle(125,310,'#c4e5fc',sky,'CaCl₂','氯化鈣')+bottle(525,310,'#b7eeec',teal,'Na₂CO₃','碳酸鈉')+cup(a+b,'#99cadd',mass*46)+pill(325,65,'CaCO₃   '+mass+' g',navy,192)
+ return [view,'沉澱質量',mass,'g',mass?'白色沉澱':'沒有沉澱',!mass?'缺少其中一種反應物，無法形成碳酸鈣。':(a===b?'兩種離子剛好完全反應。':`${a<b?'鈣離子':'碳酸根離子'}先用完，再加入${a<b?'碳酸鈉':'氯化鈣'}也不會增加沉澱質量。`)+`生成 ${mass} g 碳酸鈣。`,'Ca²⁺ + CO₃²⁻ → CaCO₃ ↓']
+})
+addLab('蒸發結晶','crystal','讓鹽水中的水逐漸蒸發，找出第一批食鹽晶體析出的條件。',
+ ['起始食鹽質量','g',5,35,1,18],['蒸發的水','g',0,100,1,75],['起始水量','100 g','150 g','200 g'],
+ '假設水溫維持在 20 °C，每 100 g 水最多溶解 36 g 食鹽。蒸發只減少水量，杯中的食鹽總質量不變。',
+ '以 100 g 水和 18 g 食鹽開始，先蒸發 50 g 水，再多蒸發 1 g。','繼續蒸發至剩下 25 g 水，計算有多少食鹽仍在溶液中。',36,
+ (a,b,k,s)=>{
+ const water=parseFloat(s)-b,mass=round(Math.max(0,a-.36*water)),level=308-water*.8
+ let scene=room()+shade(325,327,180)+box(159,121,332,197,'#ecfcff9c',16,'#72a7bf')+box(164,level,322,water*.8,'#80d4ed',7)
+ scene+=repeat(Math.ceil(mass*3),i=>box(177+i*77%287,298-(i*19%Math.min(68,4+mass*2)),10,10,'white',2,'#a0c3d5'))+pill(325,355,'剩餘水量  '+water+' g',navy,215)
+ if(b>0)scene+=repeat(3,i=>`<path d="M${254+70*i} 110q-17-15 0-32t0-32" stroke="#fff" stroke-width="7" fill="none" stroke-linecap="round"/>`)
+ return [scene,'晶體質量',mass,'g',water?mass?'析出晶體':a*100===36*water?'剛好飽和':'未飽和':'水已蒸乾',`剩下 ${water} g 水，${round(a-mass)} g 食鹽仍然溶解，另有 ${mass} g 已結晶。兩者相加仍是 ${a} g。`,'晶體質量 = 食鹽總質量 − 已溶解質量']
+})
+addLab('溶液導電性','bolt','比較相同濃度的食鹽水、氯化鉀溶液和蔗糖水的導電能力。',
+ ['溶質濃度','mmol/L',0,10,.5,5],['電極間距','cm',1,5,.5,2],['溶質','氯化鈉','氯化鉀','蔗糖'],
+ '在 25 °C 下，以面積 1 cm² 的平行電極量度電導。用無限稀釋時的摩爾電導率近似稀溶液，氯化鈉和氯化鉀分別取 126.4 和 149.9 S·cm²/mol。忽略水、雜質及電極效應。',
+ '固定電極距離和濃度，依次換用三種溶質。','選氯化鈉，把兩極距離加倍。比較兩次電導。',1.6,
+ (a,b,k,s)=>{
+ const G=round([.1264,.1499,0][k]*a/b,4),dx=b*13
+ let scene=room()+cup(180,'#86d4ef')+box(216,27,218,67,navy,12)+box(227,37,196,46,'#c3f5df',7)+label(325,68,G+' mS',22,teal)
+ for(const sign of [-1,1])scene+=segment(325+dx*sign,94,325+dx*sign,156,navy,4)+box(319+dx*sign,144,12,153,'url(#steel)',3,navy)
+ scene+=repeat(a*(k===2?2:4),i=>{let pos=i*17%40,x=257+pos%8*19,y=223+Math.floor(pos/8)*23;return dot(x,y,7,k===2?'#d79332':i%2?sky:coral)+label(x,y+4,k===2?'•':i%2?'−':'+',13,'white')})
+ return [scene,'電導',G,'mS',s,!a?'溶質濃度為零。模型忽略純水本身的微弱電導。':k===2?'蔗糖溶於水後主要以中性分子存在，幾乎不能導電。':`${s}在水中解離出可以移動的離子。濃度不變時，電極距離越大，電導越低。`,'G = κ A / d']
+})
+addLab('凝固點下降','temp','比較不同溶質對水的凝固點有甚麼影響。',
+ ['溶質物質的量','mmol',0,50,5,25],['水的質量','g',100,500,25,200],['溶質','蔗糖','氯化鈉','氯化鈣'],
+ '純水在標準大氣壓下約於 0 °C 結冰。理想稀溶液的凝固點下降量取決於溶質粒子的數目。假設鹽完全解離，粒子因子 i 分別為 1、2、3，水的凝固點下降常數為 1.86 °C·kg/mol。',
+ '固定水量和溶質物質的量，換用三種溶質，記下開始結冰的溫度。','選氯化鈉，把水量加倍，觀察凝固點下降量如何改變。',3,
+ (a,b,k,s)=>{
+ const delta=round(1.86*(k+1)*a/b,4)
+ let pic=board+box(180,76,290,247,'#ffffffed',16,'#89b7ce')+box(199,100,252,204,'#e7f7ff',6)
+ pic+=repeat(7,i=>segment(201,111+i*30,449,111+i*30,'#93c4e2',1.5,'5 5')+label(156,117+i*30,-i/2+'°',15))
+ for (let i=0;i<2;i++){
+ const x=262+126*i,y=111+i*delta*60
+ pic+=box(x-14,98,28,198,'white',13,'#95b7cd')+box(x-7,y,14,302-y,i?teal:sky,7)+dot(x,294,13,i?teal:sky)+label(x,351,i?s:'純水',19)+label(x,61,i?-delta+' °C':'0 °C',21,i?teal:sky)
+ }
+ return [pic,'下降量',delta,'°C',`凝固點 ${-delta} °C`,`在這個模型中，每個${s}${k?'化學式單位':'分子'}對應 ${k+1} 個溶質粒子。${a?'溶液':'純水'}開始結冰的溫度約為 ${-delta} °C。`,'ΔT = i Kf m']
+})
+addLab('色素褪色速率','graph','沿時間軸觀察色素濃度，看看每隔一個半衰期會剩下多少色素。',
+ ['經過時間','min',0,30,1,10],['初始濃度','mg/L',10,100,5,80],['半衰期','10 min','5 min','15 min'],
+ '假設有色物質以一級反應轉變成無色物質。每經過一個半衰期，剩餘色素濃度就減半。這是示範用的動力學模型。',
+ '將初始濃度設為 80 mg/L，半衰期設為 10 分鐘，記錄第 0、10、20 和 30 分鐘的濃度。','把初始濃度減半，觀察濃度減至原來一半所需的時間有沒有改變。',100,
+ (a,b,k,s)=>{
+ const t=parseFloat(s),curve=x=>b*2**(-x/t),v=curve(a),x=106+12*a,y=307-v*2.25
+ let pic=board+segment(106,82,106,307)+segment(106,307,466,307)+label(290,364,'時間 (min)',17)+label(275,56,'色素濃度 (mg/L)',20)
+ pic+=repeat(5,i=>label(74,313-i*56.25,i*25,16)+segment(106,307-i*56.25,466,307-i*56.25,'#90b7ce',1,'4 4'))+repeat(7,i=>label(106+60*i,333,5*i,16))
+ pic+=`<polyline fill="none" stroke="${teal}" stroke-width="5" points="${repeat(121,i=>(106+3*i)+','+(307-curve(i/4)*2.25)+' ')}"/>`+segment(x,307,x,y,coral,2,'4 4')+dot(x,y,7,coral)
+ pic+=box(518,119,66,188,'#fff',19,'#77a3bd')+`<g opacity="${v/100}">${box(523,156,56,145,'#b9246e',15)}</g>`+label(551,336,'樣本',18)
+ return [pic,'剩餘濃度',round(v),'mg/L',`剩餘 ${round(v/b*100,1)}%`,`經過 ${a} 分鐘後，濃度從 ${b} mg/L 降至 ${round(v)} mg/L。相同時間內消失的色素量會逐漸減少。`,'C = C₀ × (½)ᵗ⁄ᵀ']
+})
+addLab('混合溶液濃度','beaker','混合兩杯濃度不同的溶液，看看哪一杯對結果影響較大。',
+ ['甲杯體積','mL',10,100,5,60],['乙杯體積','mL',10,100,5,40],['乙杯濃度','0.20 mol/L','0.50 mol/L','0.80 mol/L'],
+ '甲杯為 1.00 mol/L 的硫酸銅溶液，乙杯為較稀的同種溶液。混合後溶質總量不變，假設體積可相加。',
+ '先把兩杯設為相同體積，檢查混合濃度是否等於兩杯濃度的平均值。','只增加甲杯體積，記錄混合濃度更接近哪一杯。',1,
+ (a,b,k,s)=>{
+ const c=parseFloat(s),m=(a+b*c)/(a+b)
+ const glass=(x,v,z,name)=>`<g transform="translate(${x-325*.65} 65) scale(.65)">${cup(v,`#${Math.round(192-159*z).toString(16)}${Math.round(231-z*110).toString(16)}ee`).replaceAll('liquid','liquid'+x)}</g>`+label(x,328,name+' '+v+' mL',18)+label(x,355,round(z,3)+' mol/L',17,sky)
+ return [room()+glass(115,a,1,'甲')+glass(321,b,c,'乙')+glass(535,a+b,m,'混合')+label(218,213,'+',28)+label(428,213,'→',27),'濃度',round(m,3),'mol/L',`共 ${a+b} mL`,`甲杯含 ${a} mmol 溶質，乙杯含 ${round(b*c)} mmol。混合後的濃度${a===b?'正好是兩杯濃度的平均值':`較接近${a>b?'甲':'乙'}杯的濃度`}。`,'C = (C₁V₁ + C₂V₂) / (V₁ + V₂)']
+})
+addLab('氣體分壓','gas','在密閉容器內混合氦氣和氖氣，比較各氣體的分壓與總壓。',
+ ['氦氣','mmol',0,100,5,50],['氖氣','mmol',0,100,5,30],['容器體積','2 L','1 L','4 L'],
+ '在 300 K 下，假設兩種氣體都符合理想氣體定律，互不反應。按道爾頓分壓定律，混合氣體總壓等於各氣體的分壓之和。',
+ '固定氦氣為 50 mmol，增加氖氣，留意氦氣分壓。','保持兩種氣體的量不變，將容器體積加倍。',500,
+ (a,b,k,s)=>{
+ const w=200*Math.cbrt(parseFloat(s)),u=8.314*.3/parseFloat(s),he=a*u,ne=b*u
+ let pic=board+box(325-w/2,92,w,202,'#ffffffc4',15,navy)+pill(325,59,s+' · 300 K')
+ pic+=repeat((a+b)/5,i=>{let idx=i<a/5?i*2:(i-a/5)*2+1;return dot(340-w/2+((idx*17%40)%8+.45*Math.sin(idx*6.7)+.5)/8*(w-30),111+Math.floor(idx*17%40/8)*39+8*Math.cos(idx*5.6),6,i<a/5?sky:coral)})
+ pic+=pill(193,339,'氦氣  '+round(he,1)+' kPa',sky,194)+pill(457,339,'氖氣  '+round(ne,1)+' kPa',coral,194)
+ return [pic,'總壓',round(he+ne,1),'kPa',`共 ${a+b} mmol`,`氦氣和氖氣的分壓分別約為 ${round(he,1)} 和 ${round(ne,1)} kPa。體積與溫度不變時，增加氖氣不會改變氦氣的分壓。`,'p總 = p氦 + p氖']
+})
+
+
+addLab('彈簧伸長','spring','掛上不同質量的砝碼，量度彈簧比原長多了多少。',
+ ['砝碼質量','g',0,500,10,200],['彈簧常數','N/m',20,100,5,40],['重力環境','地球','月球','火星'],
+ '在彈性限度內，彈簧伸長量與拉力成正比。砝碼靜止時，彈簧拉力等於砝碼重量。模型忽略彈簧本身的重量。',
+ '把砝碼質量從 100 g 增至 200 g，記下伸長量。','維持砝碼質量，把彈簧常數加倍。看看伸長量變成原來的幾分之幾。',25,
+ (a,b,k,s)=>{
+ const f=a*[9.81,1.62,3.71][k]/1000,x=f*100/b,y=137+6.2*x
+ let pic=board+box(210,31,217,18,'url(#cap)')+segment(315,49,315,58)+segment(154,137,480,137,teal,2,'6 6')+label(141,128,'原長位置',18,teal)
+ pic+=`<polyline points="315,58 ${repeat(24,i=>`${315+(i%2?19:-19)},${62+(y-71)*i/23} `)}315,${y}" stroke="#356688" stroke-width="4" fill="none" stroke-linejoin="round"/>`
+ pic+=segment(315,y,315,y+16)+box(267,y+16,96,46,teal,6)+label(315,y+46,a+' g',20,'#fff')+segment(346,y,480,y,coral,2)+repeat(26,i=>segment(480,137+i*6.2,i%5?490:503,137+i*6.2,navy,1.5)+(i%5?'':label(537,142+i*6.2,i+' cm',15)))
+ return [pic,'伸長量',round(x),'cm',`拉力 ${round(f,3)} N`,`在${s}上，${a} g 砝碼的重量約為 ${round(f,3)} N。彈簧常數越大，相同拉力造成的伸長量就越小。`,'F = kx = mg']
+})
+addLab('槓桿平衡','lever','移動支點兩側的砝碼，用不同的力臂令槓桿平衡。',
+ ['左力臂','cm',5,50,5,30],['右力臂','cm',5,50,5,20],['右邊的力','3 N','2 N','4 N'],
+ '左邊固定施加 2 N 向下的力。力矩等於力乘以垂直力臂。以水平時的力矩比較轉動方向，忽略桿重和摩擦，圖中傾角只表示轉向。',
+ '右邊選 3 N，右力臂設為 20 cm，調節左力臂直至平衡。','把右力改為 4 N，保持右力臂不變，再找一次平衡位置。',200,
+ (a,b,k,s)=>{
+ const f=parseFloat(s),l=2*a,r=f*b,angle=Math.sign(r-l)*9,c=angle*Math.PI/180
+ let pic=board+`<path d="M325 180L263 319H387Z" fill="#75b9d5" stroke="${navy}" stroke-width="3"/>`+box(240,319,170,12,navy)
+ pic+=`<g transform="rotate(${angle} 325 180)">${box(48,170,554,20,'#e8b366',5,'#99662a')}${repeat(21,i=>segment(75+i*25,171,75+i*25,181,navy,2))}</g>`+dot(325,180,8,navy)
+ for(const side of [-1,1]){
+ const dist=(side<0?a:b)*5*side,x=325+dist*Math.cos(c),y=180+dist*Math.sin(c),force=side<0?2:f
+ pic+=segment(x,y,x,y+36)+box(x-22,y+36,44,force*12+15,side<0?sky:teal,5)+label(x,y+49+force*6,force+' N',17,'white')
+ }
+ pic+=pill(196,91,`左 ${a} cm · ${l} N·cm`,sky,212)+pill(454,91,`右 ${b} cm · ${r} N·cm`,teal,212)
+ return [pic,'淨力矩',Math.abs(l-r),'N·cm',l===r?'平衡':l>r?'左邊向下':'右邊向下',`左力矩為 ${l} N·cm，右力矩為 ${r} N·cm。`+(l===r?'兩邊力矩相等，槓桿平衡。':`${l>r?'左':'右'}邊力矩較大，槓桿向該側轉動。`),'平衡時  F₁d₁ = F₂d₂']
+})
+addLab('自由落體','fall','從不同高度靜止釋放小球，觀察它的落下距離和速度。',
+ ['釋放高度','m',5,100,5,45],['經過時間','s',0,12,.1,2],['重力環境','地球','月球','火星'],
+ '小球由靜止開始落下，忽略空氣阻力。落下距離隨時間的平方增加。觸地後畫面停留在接觸地面的一刻，不模擬碰撞。',
+ '在地球上選 45 m，分別記下第 1 秒和第 2 秒的落下距離。','換到月球，觀察相同時間內落下的距離。把時間調至 12 秒，讀取觸地時間。',100,
+ (a,b,k,s)=>{
+ const g=[9.81,1.62,3.71][k],t=Math.sqrt(2*a/g),u=Math.min(t,b),d=Math.min(a,.5*g*u*u),y=315-(a-d)*2.5
+ let pic=board+box(101,330,450,14,navy)+segment(187,65,187,330)+repeat(11,i=>segment(170,315-25*i,204,315-25*i,navy,2)+(i%2?'':label(136,321-25*i,i*10+' m',15)))
+ pic+=segment(210,315-a*2.5,345,315-a*2.5,sky,2,'6 6')+repeat(Math.ceil(u*3),i=>dot(325,315-(a-.5*g*(i/3)**2)*2.5,4,'#71b6d3'))+dot(325,y,15,coral)+dot(320,y-6,4,'#ffc2ad')+pill(488,122,`高度 ${round(a-d,1)} m`)+pill(488,178,`速度 ${round(g*u,1)} m/s`)+pill(488,234,`時間 ${round(u,2)} s`)
+ return [pic,'落下距離',round(d),'m',b>=t?'已觸地':`餘下 ${round(a-d)} m`,`在${s}上，小球需要 ${round(t)} 秒才會觸地。${b>=t?'剛觸地前':'此時'}的速度約為 ${round(g*u)} m/s。`,'s = ½gt²，v = gt']
+})
+addLab('凸透鏡成像','lens','移動物體穿過焦點，觀察光線、像的位置和方向如何改變。',
+ ['物距','cm',5,60,1,30],['焦距','cm',5,20,1,10],['物高','4 cm','2 cm','6 cm'],
+ '薄凸透鏡的物距 u、像距 v 和焦距 f 以相同單位量度。實像的像距為正，虛像為負。圖中虛線表示反向延長線，畫面會按物距和像距自動縮放。',
+ '選 10 cm 焦距，依次將物距調至 30、20、15 cm，比較倒立實像的大小。','再把物距調至 10 cm 和 8 cm，觀察折射光線會否在透鏡右方相交。',1000,
+ (a,b,k,s)=>{
+ const v=a===b?null:a*b/(a-b),h=parseFloat(s),m=v===null?null:-v/a,scale=Math.min(274/Math.max(a,b*1.3,Math.abs(v)),126/Math.max(h,h*Math.abs(m)))
+ const x=325-a*scale,y=191-h*scale,f=b*scale,X=325+v*scale,Y=191-m*h*scale
+ const arrow=(xx,yy,c)=>segment(xx,191,xx,yy,c,3)+`<path d="M${xx} ${yy}l-5 ${Math.sign(191-yy)*Math.min(10,Math.abs(191-yy))}h10Z" fill="${c}"/>`
+ let pic=board+segment(34,191,616,191,navy,2)+`<path d="M325 57Q284 191 325 325Q366 191 325 57" fill="#88def1" fill-opacity=".55" stroke="#4097b7" stroke-width="2"/>`
+ for(const sign of [-1,1])pic+=dot(325+f*sign,191,4,navy)+label(325+f*sign,216,sign<0?'F':'F′',17)
+ const len=Math.min(278,147*a/h,(143+h*scale)*b/h)
+ pic+=segment(x,y,325,y,coral,2)+segment(325,y,325+len,y+len*h/b,coral,2)+segment(x,y,325+len,191+len*h/a,sky,2)
+ if(v<0)pic+=segment(X,Y,325,y,coral,2,'6 5')+segment(X,Y,325,191,sky,2,'6 5')
+ if(v!==null)pic+=arrow(X,Y,teal)
+ pic+=arrow(x,y,navy)+pill(193,359,'物體  '+h+' cm',navy,160)+pill(452,359,v===null?'平行光線':`${v<0?'虛像':'實像'}  ${round(Math.abs(m*h))} cm`,teal,207)
+ return [pic,'像距',v===null?'∞':round(v),'cm',v===null?'在焦點':v<0?'正立虛像':'倒立實像',v===null?'物體在焦點上，折射後的光線平行，無法在有限距離的光屏上成像。':`像在透鏡${v>0?'右':'左'}方 ${round(Math.abs(v))} cm，像高是物高的 ${round(Math.abs(m))} 倍。${v>0?'可以用光屏接收實像。':'虛像不能投射到光屏上。'}`,'1/f = 1/u + 1/v',v===null?500:500+v]
+})
+extraTicks[extraTicks.length-1]=['−500','−250','0','250','500']
+addLab('聲波與波長','wave','改變頻率和傳播介質，比較同一段距離內有多少個完整聲波。',
+ ['頻率','Hz',200,1000,20,500],['相對振幅','%',10,100,5,65],['介質','空氣','二氧化碳','氦氣'],
+ '近室溫下，取聲速分別為 343、259、1007 m/s。圖中曲線表示某一刻各位置的相對聲壓，不代表介質粒子上下移動。振幅不影響模型中的聲速。',
+ '在空氣中，把頻率由 400 Hz 調至 800 Hz，觀察波峰間的距離。','保持頻率不變，分別改變振幅和介質，找出會影響波長的因素。',5.2,
+ (a,b,k,s)=>{
+ const v=[343,259,1007][k],w=v/a
+ const pic=board+pill(325,61,`${s}   ${v} m/s`,navy,200)+segment(65,200,585,200,navy,2)+repeat(6,i=>segment(65+i*104,98,65+i*104,301,'#91b5cc',1,'6 5')+label(65+i*104,334,i+' m',17))+`<polyline points="${repeat(1041,i=>`${65+i*.5},${200-b*Math.cos(2*Math.PI*i/(208*w))} `)}" stroke="${teal}" stroke-width="3.5" fill="none"/>`+segment(65,87,65+104*w,87,coral,3)+dot(65,87,5,coral)+dot(65+104*w,87,5,coral)
+ return [pic,'波長',round(w,3),'m',`${v} m/s`,`紅線標示相鄰波峰之間的距離。頻率為 ${a} Hz 時，聲波在${s}中的波長約為 ${round(w,3)} m。`,'v = fλ']
+})
+addLab('串聯與並聯','circuit','把兩個電阻接到同一電源，觀察接法對總電阻和電流的影響。',
+ ['電阻 R₁','Ω',10,100,5,30],['電阻 R₂','Ω',10,100,5,60],['電路接法','串聯','並聯','只接 R₁'],
+ '使用 6 V 理想電源。串聯時，電流依次流過兩個電阻。並聯時，每條支路的電壓均為 6 V。忽略導線和電源內阻。只接 R₁ 時，改動 R₂ 不會影響電路。',
+ '固定兩個電阻，記錄串聯和並聯的總電阻與總電流。','令兩個電阻相等。改為只接 R₁，比較三種接法的電流。',200,
+ (a,b,k,s)=>{
+ const R=[a+b,a*b/(a+b),a][k]
+ const resistor=(x,y,v,c)=>box(x-56,y-23,112,46,'#fff',5,c)+label(x,y+7,v+' Ω',20,c)
+ let pic=board+segment(106,177,106,107)+segment(106,107,547,107)+segment(547,107,547,296)+segment(547,296,106,296)+segment(106,296,106,207)+segment(74,177,138,177,navy,5)+segment(90,207,122,207,navy,5)+label(61,211,'6 V')+label(147,164,'+')
+ if(k===1)pic+=segment(210,107,210,205)+segment(210,205,447,205)+segment(447,205,447,107)+dot(210,107,6,navy)+dot(447,107,6,navy)+resistor(325,205,b,teal)
+ if(!k)pic+=resistor(412,107,b,teal)
+ pic+=resistor(k?325:243,107,a,sky)+pill(325,297,'總電流  '+round(6000/R,1)+' mA',navy,226)+label(325,355,s,20)
+ return [pic,'總電阻',round(R),'Ω',`電流 ${round(6000/R,1)} mA`,[ `串聯的總電阻為 ${a} + ${b} = ${R} Ω，兩個電阻的電流相同。`,`並聯的總電阻小於任何一條支路的電阻。兩條支路的電流分別為 ${round(6000/a,1)} 和 ${round(6000/b,1)} mA。`,'只有 R₁ 接入電路，總電阻等於 R₁。'][k],['R = R₁ + R₂','1/R = 1/R₁ + 1/R₂','I = V / R₁'][k]]
+})
+addLab('熱量與比熱容','temp','向不同材料傳遞相同熱量，觀察哪一種材料的溫度上升最多。',
+ ['吸收熱量','J',0,2000,50,1500],['質量','g',100,500,10,200],['材料','鋁','銅','水'],
+ '樣本初溫為 20 °C，假設沒有熱量散失。鋁、銅、水的比熱容分別取 900、385、4180 J/(kg·°C)。計算時須把質量換成 kg。',
+ '固定質量和吸收熱量，分別記錄鋁、銅和水的最終溫度。','把質量加倍，溫度升幅會有甚麼變化？',80,
+ (a,b,k,s)=>{
+ const c=[900,385,4180][k],dt=a*1000/(b*c),t=20+dt,level=282-2.65*t
+ let pic=board+box(138,290,290,39,navy,9)+dot(391,309,9,a?coral:'#a2baca')+label(253,316,a+' J',20,'white')+box(149,96,268,191,'#ffffff9c',6,'#6a9cb7')+box(157,279-b*.33,252,b*.33,['url(#steel)','#de895c','#5ebee3'][k],4)+pill(284,177,s+'  '+b+' g')
+ pic+=box(484,61,28,230,'white',14,'#7fa1b6')+box(491,level,14,294-level,coral,6)+dot(498,295,19,coral)+repeat(9,i=>segment(515,282-i*26.5,530,282-i*26.5,navy,2)+label(565,288-i*26.5,i*10+'°',15))+label(325,363,`比熱容 ${c} J/(kg·°C)`,18)
+ return [pic,'末溫',round(t),'°C',`升溫 ${round(dt)} °C`,`這份${s}每升高 1 °C 需吸收 ${round(c*b/1000)} J 熱量。由 20 °C 開始，吸收 ${a} J 後的溫度約為 ${round(t)} °C。`,'Q = mcΔT']
+})
+addLab('小車加速度','car','改變小車質量和水平拉力，觀察阻力如何影響加速度。',
+ ['拉力','N',0,10,.5,6],['小車質量','kg',1,5,.5,2],['阻力上限','0 N','2 N','4 N'],
+ '小車由靜止開始。拉力不超過阻力上限時，阻力與拉力平衡。小車開始移動後，假設阻力維持在上限。圖中的箭嘴長度代表力的大小。',
+ '固定拉力為 6 N，選 2 N 阻力上限，把質量從 2 kg 加至 4 kg。','把拉力降至 1 N，檢查小車會否向後移動。',10,
+ (a,b,k,s)=>{
+ const r=Math.min(a,parseFloat(s)),f=a-r,acc=f/b
+ const arrow=(x,y,n,sign,c)=>!n?'':segment(x,y,x+n*sign*16,y,c,5)+`<path d="M${x+n*sign*16} ${y}l${-sign*12} -9v18Z" fill="${c}"/>`
+ let pic=board+segment(42,281,608,281,navy,6)+box(230,187,190,52,teal,12)+box(251,150,148,55,sky,9)+label(325,185,b+' kg',21,'white')
+ for(let x of [269,381])pic+=dot(x,255,24,navy)+dot(x,255,11,'url(#steel)')
+ pic+=arrow(423,215,a,1,sky)+arrow(227,215,r,-1,coral)+pill(504,152,'拉力 '+a+' N',sky,142)+pill(143,152,'阻力 '+r+' N',coral,142)+label(325,344,'合力 '+f+' N',23)
+ return [pic,'加速度',round(acc),'m/s²',f?'向右加速':'靜止',f?`向右的合力是 ${f} N。小車質量為 ${b} kg，每秒速度增加約 ${round(acc)} m/s。`:'合力為零。小車原本靜止，因此會保持靜止。','a = F合 / m']
+})
+
+
 const reduced=matchMedia('(prefers-reduced-motion: reduce)')
 let selected=0,inputs=[],result,anim,started,elapsed=0,paused=false,notifyTimer
-const modal=$('dialog'),content=$('#content'),folded=[false,false]
+const modal=$('dialog'),content=$('#content')
+let catalog=0
 function read(key,otherwise){try{return JSON.parse(localStorage.getItem('science-v1-'+key))??otherwise}catch{return otherwise}}
 function store(key,data){try{localStorage.setItem('science-v1-'+key,JSON.stringify(data));return true}catch{return false}}
 function savedList(key){const saved=read(key,[]);return Array.isArray(saved)?saved:[]}
 const stars=savedList('stars').filter(x=>Number.isInteger(x)&&labs[x])
 const records=savedList('log').filter(r=>r&&Number.isInteger(r.id)&&labs[r.id]&&Number.isFinite(r.date)&&Array.isArray(r.v)&&r.v.length===3&&r.v.every(Number.isFinite)&&r.v.slice(0,2).every((x,j)=>x>=labs[r.id][3+j][2]&&x<=labs[r.id][3+j][3]&&Math.abs(x/labs[r.id][3+j][4]-Math.round(x/labs[r.id][3+j][4]))<1e-6)&&Number.isInteger(r.v[2])&&r.v[2]>=0&&labs[r.id][5][r.v[2]+1])
 function toast(s){clearTimeout(notifyTimer);$('#toast').textContent=s;$('#toast').hidden=false;notifyTimer=setTimeout(()=>$('#toast').hidden=true,2400)}
-function show(title,html){$('#dialogTitle').textContent=title;content.innerHTML=html;if(!modal.open)modal.showModal();modal.scrollTop=0}
+function show(title,html){$('#toast').hidden=true;$('#dialogTitle').textContent=title;content.innerHTML=html;if(!modal.open)modal.showModal();modal.scrollTop=0}
 $('#close').onclick=()=>modal.close()
 modal.onclick=e=>{if(e.target===modal){let r=modal.getBoundingClientRect();if(e.clientX<r.left||e.clientX>r.right||e.clientY<r.top||e.clientY>r.bottom)modal.close()}}
 function theme(on){document.documentElement.classList.toggle('dark',on);$('#theme').innerHTML=icon(on?'sun':'moon');$('#theme').title=on?'切換淺色模式':'切換深色模式';$('#theme').setAttribute('aria-label',$('#theme').title)}
 theme(read('dark',false));$('#theme').onclick=()=>{let on=!document.documentElement.classList.contains('dark');theme(on);store('dark',on)}
 function item(i){return `<button class="item ${selected===i?'selected':''}" data-lab="${i}" ${selected===i?'aria-current="true"':''}>${icon(labs[i][1])}${labs[i][0]}</button>`}
 function list(){
-const q=$('#search').value.toLowerCase().trim()
-$('#list').innerHTML=['化學','物理'].map((name,j)=>{
-const rows=labs.map((l,i)=>(i<4?0:1)===j&&(name+l.join(' ')).toLowerCase().includes(q)?item(i):'').join('')
-return rows?`<div class="group"><button class="category ${j?'physics':''}" data-fold="${j}" aria-expanded="${!folded[j]}">${icon(j?'atom':'chem')}${name}實驗${icon('down')}</button><div ${folded[j]?'hidden':''}>${rows}</div></div>`:''
-}).join('')||'<p class="empty">找不到相符的實驗<br>試試搜尋「酸」或「光」</p>'
+ const q=$('#search').value.toLowerCase().trim()
+ const tabs=[$('#chemTab'),$('#physTab')]
+ $('#list').innerHTML=['化學','物理'].map((name,j)=>{
+   tabs[j].setAttribute('aria-pressed',!q&&catalog===j)
+   const rows=labs.map((l,i)=>subjectOf(i)===j&&(name+l.join(' ')).toLowerCase().includes(q)?item(i):'').join('')
+   return rows?`<div class="group" ${!q&&j!==catalog?'hidden':''}>${q?'<div class="groupName">'+name+'</div>':''}${rows}</div>`:''
+ }).join('')||'<p class="empty">找不到相符的實驗<br>試試搜尋「酸」或「光」</p>'
 }
-$('#search').oninput=()=>{folded.fill(false);list()}
-$('#search').onkeydown=e=>{if(e.key==='Enter')$('#list .item')?.click()}
-$('#list').onclick=e=>{const button=e.target.closest('[data-fold]');if(button){const j=+button.dataset.fold;folded[j]=!folded[j];button.setAttribute('aria-expanded',!folded[j]);button.nextElementSibling.hidden=folded[j]}}
-function menu(on){document.body.classList.toggle('menu',on);$('#menu').setAttribute('aria-expanded',on);$('header').inert=$('main').inert=on;if(on)$('#closeMenu').focus();else if($('#menu').offsetWidth)$('#menu').focus()}
+function switchTo(j){catalog=j;$('#search').value='';list();$('#list').scrollTop=0}
+$('#chemTab').onclick=()=>switchTo(0)
+$('#physTab').onclick=()=>switchTo(1)
+$('#search').oninput=()=>{list();$('#list').scrollTop=0}
+$('#search').onkeydown=e=>{if(e.key==='Enter')$('#list .group:not([hidden]) .item')?.click()}
+function menu(on){document.body.classList.toggle('menu',on);$('#menu').setAttribute('aria-expanded',on);$('header').inert=$('main').inert=on;if(on){$('#closeMenu').focus();$('#list .selected')?.scrollIntoView({block:'nearest'})}else if($('#menu').offsetWidth)$('#menu').focus()}
 $('#menu').onclick=()=>menu(true);$('#backdrop').onclick=$('#closeMenu').onclick=()=>menu(false)
 window.addEventListener('resize',()=>{if(innerWidth>1080&&document.body.classList.contains('menu'))menu(false)})
 function select(i,restore){
+$('#toast').hidden=true
 if(modal.open)modal.close();if(document.body.classList.contains('menu'))menu(false)
-selected=i;$('#search').value='';folded[i<4?0:1]=false;list();renderStar();const lab=labs[i]
-$('h1').textContent=lab[0];$('#intro').textContent=lab[2];$('#subject').textContent=i<4?'化學':'物理';$('#subject').className=i<4?'':'phys'
-$('#formulaTitle').innerHTML=icon('formula')+(i?'實驗公式':'反應方程式')
+selected=i;$('#search').value='';catalog=subjectOf(i);list();if($('#list').offsetWidth)$('#list .selected')?.scrollIntoView({block:'nearest'});renderStar();const lab=labs[i]
+$('h1').textContent=lab[0];$('#intro').textContent=lab[2];$('#subject').textContent=subjectOf(i)?'物理':'化學';$('#subject').className=subjectOf(i)?'phys':''
+$('#formulaTitle').innerHTML=icon('formula')+([0,9].includes(i)?'反應方程式':'實驗公式')
 inputs=restore?[...restore]:[lab[3][5],lab[4][5],0];paused=reduced.matches;elapsed=0
 $('#params').innerHTML=[lab[3],lab[4]].map(([name,u,min,max,step],j)=>{
 const attr=`min="${min}" max="${max}" step="${step}" value="${inputs[j]}"`,color=j?'#3889ed':i?'#00a699':'#f26370'
@@ -538,10 +792,10 @@ $('#scene').innerHTML=svg(picture);$('#scene').setAttribute('aria-label',labs[i]
 $('#metric').textContent=metric;$('#number').textContent=num;$('#status').textContent=status;$('#extra').textContent=extra;$('#observe').textContent=obs;$('#formula').innerHTML=formula
 const tint=i===0&&status==='酸性'?'#db4255':i===0&&status==='鹼性'?'var(--blue)':'var(--teal)'
 $('#number').style.color=$('#status').style.color=tint;$('#status').style.background=`color-mix(in srgb, ${tint} 11%, transparent)`
-$('#pointer').style.left=(100*frac)+'%';$('#ticks').title=i===2?'飽和度':i===7?'浸入體積百分比':metric;$('#pointer').hidden=num==='—'
+$('#pointer').style.left=(100*frac)+'%';$('#ticks').title=i===2?'飽和度':i===7?'浸入體積百分比':metric;$('#pointer').hidden=num==='—'||num==='∞'
 const levels=[[],['0','0.25','0.5','0.75','1 mol/L'],['0','25','50','75','100%'],['0','250','500','750','1000','1250'],['0','1','2','3','4','5','6','7 s'],['0°','15°','30°','45°','60°','75°','90°'],['0','0.3','0.6','0.9','1.2 A'],['0','25','50','75','100%']]
-$('.bar').style.background=i?`linear-gradient(90deg,var(--btn) ${frac*100}%,var(--line) ${frac*100}%)`:''
-$('#ticks').innerHTML=i?levels[i].map(t=>`<div>${t}</div>`).join(''):repeat(15,j=>`<span>${j}</span>`)
+$('.bar').style.background=i===19?(num==='∞'?'var(--line)':`linear-gradient(90deg,var(--line) ${Math.min(50,frac*100)}%,var(--btn) ${Math.min(50,frac*100)}%,var(--btn) ${Math.max(50,frac*100)}%,var(--line) ${Math.max(50,frac*100)}%)`):i?`linear-gradient(90deg,var(--btn) ${frac*100}%,var(--line) ${frac*100}%)`:''
+$('#ticks').innerHTML=i?(levels[i]||extraTicks[i-8]).map(t=>`<div>${t}</div>`).join(''):repeat(15,j=>`<span>${j}</span>`)
 if(i===4){elapsed=0;playState()}
 }
 function navigate(id,v){select(id,v);window.scrollTo(0,0);$('main').focus({preventScroll:true})}
@@ -549,7 +803,7 @@ document.addEventListener('click',e=>{const b=e.target.closest('[data-lab]');if(
 $('#home').onclick=()=>{if($('#menu').offsetWidth)menu(true);else{$('#search').focus();$('#search').select()}}
 $('#reset').onclick=()=>{select(selected);toast('已重設實驗條件')}
 $('#guide').onclick=()=>{let l=labs[selected];show(l[0]+'指南',`<h3>實驗原理</h3><p>${l[6]}</p><h3>試一試</h3><ol><li>${l[7]}</li><li>${l[8]}</li></ol><h3>目前結果</h3><p>${result[6]}</p>`)}
-$('#help').onclick=()=>show('使用說明',`<h3>選擇實驗</h3><p>從實驗列表選擇題目。手機版可按左上角的選單。按書本圖示查看原理和建議步驟，按星號收藏實驗。</p><h3>比較結果</h3><p>拖動滑桿或輸入數值，每次只改變一個條件。按「記錄數據」保留讀數，再從頂部的「實驗紀錄」重載條件或匯出 CSV。</p><h3>儲存方式</h3><p>資料只儲存在此瀏覽器。私密瀏覽、移動檔案或清除瀏覽資料可能令紀錄遺失，請匯出重要數據。</p><h3>模型限制</h3><p>圖像、顏色及器材比例為示意，計算採用簡化模型。實際操作須由老師指導。</p>`)
+$('#help').onclick=()=>show('使用說明',`<h3>選擇實驗</h3><p>切換化學或物理分頁，各有 12 個實驗。搜尋會同時列出兩科的結果。手機版可按左上角的選單。按書本圖示查看原理和建議步驟，按星號收藏實驗。</p><h3>比較結果</h3><p>拖動滑桿或輸入數值，每次只改變一個條件。按「記錄數據」保留讀數，再從頂部的「實驗紀錄」重載條件或匯出 CSV。</p><h3>儲存方式</h3><p>資料只儲存在此瀏覽器。私密瀏覽、移動檔案或清除瀏覽資料可能令紀錄遺失，請匯出重要數據。</p><h3>模型限制</h3><p>圖像、顏色及器材比例為示意，計算採用簡化模型。實際操作須由老師指導。</p>`)
 function renderStar(){const yes=stars.includes(selected);$('#fav').setAttribute('aria-pressed',yes);$('#fav').title=yes?'取消收藏':'收藏實驗';$('#fav').setAttribute('aria-label',$('#fav').title)}
 $('#fav').onclick=()=>{let j=stars.indexOf(selected);if(j===-1)stars.push(selected);else stars.splice(j,1);renderStar();toast((j===-1?'已加入收藏':'已取消收藏')+(store('stars',stars)?'':'，只限本次使用'))}
 $('#favorites').onclick=()=>show('我的收藏',stars.map(item).join('')||'<p class="empty">按實驗名稱旁的星號，就能在這裏找到收藏的實驗。</p>')
